@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetCloud Edu — Entorno con Menú Lateral y Gestión de Llantas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f4f6f9; --content: #f8fafc; --card: #ffffff; --sidebar: #ffffff;
+      --border: #dfe4ea; --card-border: #dfe4ea; --foreground: #1e293b; --muted-foreground: #64748b;
+      --primary: #0ea5e9; --primary-foreground: #ffffff; --secondary: #f1f5f9; --secondary-foreground: #1e293b;
+      --accent: #eef2f6; --success: #00a651; --warning: #f59e0b; --error: #dc2626; --link: #0284c7;
+      --chart-1: #0ea5e9; --chart-2: #00a651; --chart-3: #f59e0b; --chart-4: #4f46e5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+    }
+    .brand-topbar {
+      background: color-mix(in srgb, var(--success) 88%, #045d2d);
+      color: #ffffff;
+    }
+    .brand-search {
+      background: rgba(255, 255, 255, 0.95);
+      color: #1e293b;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .side-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .side-item:hover { background: var(--accent); }
+    .side-item.active {
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 38%, transparent);
+      font-weight: 700;
+    }
+    .side-subitem {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 26px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--link);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .side-subitem:hover { background: var(--accent); }
+    .side-subitem.active { font-weight: 700; background: var(--accent); color: var(--foreground); }
+
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+    }
+    .cf-tab {
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--link);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-bottom: -1px;
+    }
+    .cf-tab:hover:not(.active) { background: var(--accent); }
+    .cf-tab.active {
+      background: var(--card);
+      color: var(--foreground);
+      font-weight: 700;
+      border-color: var(--border);
+      border-bottom: 1px solid var(--card);
+    }
+    .sub-tab {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--link);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-bottom: -1px;
+    }
+    .sub-tab.active {
+      background: var(--content);
+      color: var(--foreground);
+      font-weight: 700;
+      border-color: var(--border);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .badge-success { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); }
+    .badge-warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); }
+    .badge-error   { background: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); }
+    .badge-primary { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+    .badge-neutral { background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--border); }
+
+    .info-banner {
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+      color: var(--foreground);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .error-banner {
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+      color: var(--error);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .input-cf {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      outline: none;
+    }
+    .input-cf:focus { border-color: var(--success); }
+    .input-num {
+      width: 60px;
+      padding: 5px 5px;
+      border-radius: 5px;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-family: monospace;
+      text-align: center;
+      outline: none;
+    }
+    .input-num:focus { border-color: var(--success); }
+    .input-num.input-invalid, .input-cf.input-invalid {
+      border-color: var(--error) !important;
+      background: color-mix(in srgb, var(--error) 12%, var(--content));
+    }
+
+    .btn-green {
+      background: var(--success);
+      color: #ffffff;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-green:hover { opacity: 0.9; }
+    .btn-green:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-secondary:hover { background: var(--accent); }
+
+    .btn-danger {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-danger:hover { background: color-mix(in srgb, var(--error) 24%, transparent); }
+
+    .cf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .cf-table th {
+      background: var(--content);
+      color: var(--muted-foreground);
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .cf-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .cf-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .cf-table tbody tr.selected-row { background: color-mix(in srgb, var(--success) 12%, transparent); }
+
+    .tire-svg-node {
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .tire-svg-node:hover { filter: brightness(1.12); transform: scale(1.04); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--success);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="min-h-screen flex flex-col">
+    <!-- BARRA SUPERIOR VERDE ESTILO CLOUDFLEET -->
+    <header class="brand-topbar sticky top-0 z-30 px-4 py-2 shadow-sm">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="toggleSidebarBtn" class="px-2.5 py-1.5 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer border-0" title="Mostrar / Ocultar menú lateral">☰</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+            <span class="font-bold text-base tracking-tight">cloudFleet <span class="font-normal text-xs opacity-85">Edu</span></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="hidden sm:flex items-center">
+            <input id="quickSearchInput" type="text" placeholder="Búsqueda rápida (placa o cód. llanta)..." class="brand-search w-56 md:w-64" />
+          </div>
+          <button id="alertsBellBtn" class="relative px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-xs cursor-pointer border-0" title="Alertas de flota">
+            🔔 <span id="bellCount" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">0</span>
+          </button>
+          <button id="resetDemoBtn" class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-medium cursor-pointer border-0" title="Restaurar datos de ejemplo">↺ Reiniciar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LAYOUT PRINCIPAL CON MENÚ LATERAL -->
+    <div class="flex-1 flex min-w-0 relative">
+      <!-- MENÚ LATERAL ESCRITORIO -->
+      <aside id="desktopSidebar" class="hidden lg:flex flex-col w-60 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] p-3 gap-1 overflow-y-auto">
+        <div class="px-2 pb-2 mb-1 border-b border-[var(--border)] flex items-center justify-between">
+          <span class="font-bold text-sm">Menú</span>
+          <span class="badge badge-success">Flota Activa</span>
+        </div>
+        <nav id="sidebarNav" class="flex flex-col gap-1"></nav>
+        <div class="mt-auto pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] px-2">
+          <div>V: EDU 2.0 · Persistencia local</div>
+        </div>
+      </aside>
+
+      <!-- MENÚ LATERAL MÓVIL (DRAWER) -->
+      <div id="mobileDrawer" class="hidden fixed inset-0 z-40 lg:hidden">
+        <div id="mobileDrawerOverlay" class="absolute inset-0 bg-black/50"></div>
+        <div class="relative w-64 max-w-[84vw] h-full bg-[var(--sidebar)] border-r border-[var(--border)] p-3 flex flex-col gap-1 overflow-y-auto">
+          <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b border-[var(--border)]">
+            <span class="font-bold text-sm">Menú Principal</span>
+            <button id="closeMobileDrawerBtn" class="btn-secondary text-xs py-1 px-2">✕</button>
+          </div>
+          <nav id="mobileSidebarNav" class="flex flex-col gap-1"></nav>
+        </div>
+      </div>
+
+      <!-- ÁREA DE CONTENIDO -->
+      <main id="appMain" class="flex-1 min-w-0 p-4 md:p-5 overflow-x-hidden"></main>
+    </div>
+  </div>
+
+  <div id="modalRoot" class="hidden"></div>
+  <div id="toastEl" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS EDUCATIVOS INICIALES Y CONFIGURACIÓN
+    // =========================================================================
+    const STORAGE_KEY = "fleetcloud_edu_sidebar_v3";
+    const TODAY = "2026-12-15";
+    const NOW_TIME = "13:36";
+    const MIN_RETIRE_MM = 3.0;
+
+    const AXLE_SPECS = {
+      "6x4": {
+        positions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        axles: { 1: [1, 2], 2: [3, 4, 5, 6], 3: [7, 8, 9, 10] },
+        posToAxle: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3, 11: 0 }
+      },
+      "4x2": {
+        positions: [1, 2, 3, 4, 5, 6, 7],
+        axles: { 1: [1, 2], 2: [3, 4, 5, 6] },
+        posToAxle: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2, 7: 0 }
+      }
+    };
+
+    const DEFAULT_STATE = {
+      vehicles: [
+        { id: 1, plate: "FLT-501", brand: "KENWORTH", line: "T800", type: "TRACTOCAMIÓN DE 3 EJES", motor: "CUMMINS ISX 450", costCenter: "102022101", driver: "Andrés Gómez", axleConfig: "6x4", odometerKm: 366003.5, odoDate: "15/dic./2026 01:15 p.m.", horometer: "-No Definido-", targetPsi: 105, status: "Operativo" },
+        { id: 2, plate: "FLT-204", brand: "HINO", line: "FC9J", type: "CAMIÓN (SENCILLO) 10 TN", motor: "J05E-UG 210", costCenter: "102022104", driver: "Diana Morales", axleConfig: "4x2", odometerKm: 142850.0, odoDate: "15/dic./2026 11:20 a.m.", horometer: "3.290 h", targetPsi: 95, status: "Operativo" },
+        { id: 3, plate: "FLT-309", brand: "CHEVROLET", line: "NQR REWARD", type: "CAMIÓN (TURBO) 5.5 TN", motor: "ISUZU 4HK1", costCenter: "102022109", driver: "Jorge Castaño", axleConfig: "4x2", odometerKm: 96400.0, odoDate: "14/dic./2026 04:40 p.m.", horometer: "2.180 h", targetPsi: 90, status: "En Taller" }
+      ],
+      tires: [
+        { id: 1,  code: "7315095", brand: "MICHELIN", model: "XZE2", size: "385/65R22.5", vida: "VN", mountDate: "2026-09-17 10:57", mountKm: 334549.6, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1257807, origDepth: 16.0, pInt: 11.0, pCen: 12.0, pCenExt: 12.0, pExt: 11.0, psi: 108, status: "Montada", vehicleId: 1, pos: 1 },
+        { id: 2,  code: "7316095", brand: "MICHELIN", model: "XZE2", size: "385/65R22.5", vida: "VN", mountDate: "2026-09-17 10:57", mountKm: 334549.6, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1257807, origDepth: 16.0, pInt: 12.0, pCen: 13.0, pCenExt: 12.0, pExt: 9.0,  psi: 106, status: "Montada", vehicleId: 1, pos: 2 },
+        { id: 3,  code: "67080125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 8.0,  pCen: 5.0,  pCenExt: 5.0,  pExt: 7.0,  psi: 102, status: "Montada", vehicleId: 1, pos: 3 },
+        { id: 4,  code: "67070125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 7.0,  pCen: 4.0,  pCenExt: 4.0,  pExt: 7.0,  psi: 103, status: "Montada", vehicleId: 1, pos: 4 },
+        { id: 5,  code: "67060125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 6.0,  pCen: 4.0,  pCenExt: 4.0,  pExt: 7.0,  psi: 104, status: "Montada", vehicleId: 1, pos: 5 },
+        { id: 6,  code: "67050125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 8.0,  pCen: 5.0,  pCenExt: 5.0,  pExt: 7.0,  psi: 105, status: "Montada", vehicleId: 1, pos: 6 },
+        { id: 7,  code: "67040125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 6.0,  pCen: 4.0,  pCenExt: 4.0,  pExt: 7.0,  psi: 101, status: "Montada", vehicleId: 1, pos: 7 },
+        { id: 8,  code: "67030125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 7.0,  pCen: 2.0,  pCenExt: 5.0,  pExt: 7.0,  psi: 86,  status: "Montada", vehicleId: 1, pos: 8 },
+        { id: 9,  code: "67020125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 7.0,  pCen: 6.0,  pCenExt: 6.0,  pExt: 7.0,  psi: 104, status: "Montada", vehicleId: 1, pos: 9 },
+        { id: 10, code: "67010125", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "VN", mountDate: "2025-12-17 10:22", mountKm: 252010.2, lastDepthDate: "2026-12-10 10:04", lastDepthKm: 363243.8, kmTotalPrior: 0, cost: 1213295, origDepth: 21.0, pInt: 7.0,  pCen: 5.0,  pCenExt: 5.0,  pExt: 7.0,  psi: 105, status: "Montada", vehicleId: 1, pos: 10 },
+        { id: 11, code: "67090199", brand: "CONTINENTAL", model: "HSR2", size: "295/80R22.5", vida: "R1", mountDate: "2026-06-11 08:15", mountKm: 301200.0, lastDepthDate: "2026-11-04 09:30", lastDepthKm: 351000.0, kmTotalPrior: 62000, cost: 790000, origDepth: 18.0, pInt: 14.0, pCen: 14.0, pCenExt: 14.0, pExt: 14.0, psi: 108, status: "Montada", vehicleId: 1, pos: 11 },
+
+        { id: 21, code: "4401021", brand: "HANKOOK", model: "AH37", size: "235/75R17.5", vida: "VN", mountDate: "2026-03-14 09:10", mountKm: 112000.0, lastDepthDate: "2026-12-08 14:10", lastDepthKm: 141200.0, kmTotalPrior: 0, cost: 980000, origDepth: 15.0, pInt: 10.0, pCen: 10.0, pCenExt: 10.0, pExt: 9.5, psi: 95, status: "Montada", vehicleId: 2, pos: 1 },
+        { id: 22, code: "4401022", brand: "HANKOOK", model: "AH37", size: "235/75R17.5", vida: "VN", mountDate: "2026-03-14 09:10", mountKm: 112000.0, lastDepthDate: "2026-12-08 14:10", lastDepthKm: 141200.0, kmTotalPrior: 0, cost: 980000, origDepth: 15.0, pInt: 10.0, pCen: 10.0, pCenExt: 9.5, pExt: 9.0, psi: 94, status: "Montada", vehicleId: 2, pos: 2 },
+        { id: 23, code: "4401023", brand: "HANKOOK", model: "DH37", size: "235/75R17.5", vida: "VN", mountDate: "2025-11-02 11:00", mountKm: 98000.0,  lastDepthDate: "2026-12-08 14:10", lastDepthKm: 141200.0, kmTotalPrior: 0, cost: 1050000, origDepth: 16.0, pInt: 6.0,  pCen: 5.5,  pCenExt: 5.5,  pExt: 6.0, psi: 92, status: "Montada", vehicleId: 2, pos: 3 },
+        { id: 24, code: "4401024", brand: "HANKOOK", model: "DH37", size: "235/75R17.5", vida: "VN", mountDate: "2025-11-02 11:00", mountKm: 98000.0,  lastDepthDate: "2026-12-08 14:10", lastDepthKm: 141200.0, kmTotalPrior: 0, cost: 1050000, origDepth: 16.0, pInt: 6.0,  pCen: 5.0,  pCenExt: 5.5,  pExt: 6.0, psi: 92, status: "Montada", vehicleId: 2, pos: 4 },
+        { id: 25, code: "4401025", brand: "HANKOOK", model: "DH37", size: "235/75R17.5", vida: "VN", mountDate: "2025-11-02 11:00", mountKm: 98000.0,  lastDepthDate: "2026-12-08 14:10", lastDepthKm: 141200.0, kmTotalPrior: 0, cost: 1050000, origDepth: 16.0, pInt: 5.0,  pCen: 4.5,  pCenExt: 4.5,  pExt: 5.0, psi: 91, status: "Montada", vehicleId: 2, pos: 5 },
+        { id: 27, code: "4401027", brand: "HANKOOK", model: "AH37", size: "235/75R17.5", vida: "VN", mountDate: "2026-08-01 08:00", mountKm: 130000.0, lastDepthDate: "2026-12-08 14:10", lastDepthKm: 141200.0, kmTotalPrior: 0, cost: 980000, origDepth: 15.0, pInt: 14.5, pCen: 14.5, pCenExt: 14.5, pExt: 14.5, psi: 95, status: "Montada", vehicleId: 2, pos: 7 },
+
+        { id: 31, code: "3301011", brand: "PIRELLI", model: "FR01", size: "215/75R17.5", vida: "VN", mountDate: "2026-05-10 08:30", mountKm: 75000.0, lastDepthDate: "2026-12-09 11:00", lastDepthKm: 96400.0, kmTotalPrior: 0, cost: 920000, origDepth: 14.5, pInt: 11.0, pCen: 11.2, pCenExt: 11.0, pExt: 11.1, psi: 90, status: "Montada", vehicleId: 3, pos: 1 },
+        { id: 32, code: "3301012", brand: "PIRELLI", model: "FR01", size: "215/75R17.5", vida: "VN", mountDate: "2026-05-10 08:30", mountKm: 75000.0, lastDepthDate: "2026-12-09 11:00", lastDepthKm: 96400.0, kmTotalPrior: 0, cost: 920000, origDepth: 14.5, pInt: 11.0, pCen: 11.0, pCenExt: 10.9, pExt: 10.8, psi: 90, status: "Montada", vehicleId: 3, pos: 2 },
+        { id: 33, code: "3301013", brand: "PIRELLI", model: "TR01", size: "215/75R17.5", vida: "VN", mountDate: "2026-05-10 08:30", mountKm: 75000.0, lastDepthDate: "2026-12-09 11:00", lastDepthKm: 96400.0, kmTotalPrior: 0, cost: 960000, origDepth: 15.5, pInt: 9.8,  pCen: 9.7,  pCenExt: 9.6,  pExt: 9.8,  psi: 89, status: "Montada", vehicleId: 3, pos: 3 },
+        { id: 34, code: "3301014", brand: "PIRELLI", model: "TR01", size: "215/75R17.5", vida: "VN", mountDate: "2026-05-10 08:30", mountKm: 75000.0, lastDepthDate: "2026-12-09 11:00", lastDepthKm: 96400.0, kmTotalPrior: 0, cost: 960000, origDepth: 15.5, pInt: 9.7,  pCen: 9.8,  pCenExt: 9.7,  pExt: 9.6,  psi: 89, status: "Montada", vehicleId: 3, pos: 4 },
+        { id: 35, code: "3301015", brand: "PIRELLI", model: "TR01", size: "215/75R17.5", vida: "VN", mountDate: "2026-05-10 08:30", mountKm: 75000.0, lastDepthDate: "2026-12-09 11:00", lastDepthKm: 96400.0, kmTotalPrior: 0, cost: 960000, origDepth: 15.5, pInt: 9.5,  pCen: 9.4,  pCenExt: 9.4,  pExt: 9.5,  psi: 88, status: "Montada", vehicleId: 3, pos: 5 },
+        { id: 36, code: "3301016", brand: "PIRELLI", model: "TR01", size: "215/75R17.5", vida: "VN", mountDate: "2026-05-10 08:30", mountKm: 75000.0, lastDepthDate: "2026-12-09 11:00", lastDepthKm: 96400.0, kmTotalPrior: 0, cost: 960000, origDepth: 15.5, pInt: 9.4,  pCen: 9.5,  pCenExt: 9.5,  pExt: 9.3,  psi: 88, status: "Montada", vehicleId: 3, pos: 6 },
+
+        { id: 901, code: "8801001", brand: "GOODYEAR", model: "KMAX D", size: "295/80R22.5", vida: "VN", mountDate: null, mountKm: 0, lastDepthDate: "2026-12-01 09:00", lastDepthKm: 0, kmTotalPrior: 0, cost: 1390000, origDepth: 21.0, pInt: 21.0, pCen: 21.0, pCenExt: 21.0, pExt: 21.0, psi: 105, status: "Bodega", vehicleId: null, pos: null },
+        { id: 902, code: "8801002", brand: "MICHELIN", model: "X MULTI Z", size: "385/65R22.5", vida: "VN", mountDate: null, mountKm: 0, lastDepthDate: "2026-12-01 09:00", lastDepthKm: 0, kmTotalPrior: 0, cost: 1480000, origDepth: 16.5, pInt: 16.5, pCen: 16.5, pCenExt: 16.5, pExt: 16.5, psi: 110, status: "Bodega", vehicleId: null, pos: null },
+        { id: 903, code: "8801003", brand: "BRIDGESTONE", model: "M726", size: "295/80R22.5", vida: "R1", mountDate: null, mountKm: 0, lastDepthDate: "2026-12-05 15:00", lastDepthKm: 0, kmTotalPrior: 78500, cost: 740000, origDepth: 19.0, pInt: 19.0, pCen: 19.0, pCenExt: 19.0, pExt: 19.0, psi: 105, status: "Bodega", vehicleId: null, pos: null },
+        { id: 904, code: "8801004", brand: "HANKOOK", model: "DH37", size: "235/75R17.5", vida: "VN", mountDate: null, mountKm: 0, lastDepthDate: "2026-12-02 10:00", lastDepthKm: 0, kmTotalPrior: 0, cost: 1080000, origDepth: 16.0, pInt: 16.0, pCen: 16.0, pCenExt: 16.0, pExt: 16.0, psi: 95, status: "Bodega", vehicleId: null, pos: null },
+        { id: 905, code: "5122035", brand: "MICHELIN", model: "XZE2", size: "385/65R22.5", vida: "VN", mountDate: null, mountKm: 0, lastDepthDate: "2026-09-17 10:56", lastDepthKm: 334549.6, kmTotalPrior: 82400, cost: 1257807, origDepth: 16.0, pInt: 3.0, pCen: 2.0, pCenExt: 2.0, pExt: 2.0, psi: 0, status: "Reencauche", vehicleId: null, pos: null }
+      ],
+      inspections: [
+        { id: 1001, date: "2026-09-17", time: "10:56", tireId: 905, tireCode: "5122035", tireName: "MICHELIN XZE2 385/65R22.5", vida: "VN", vehicleId: 1, pos: 1, odometerKm: 334549.6, kmRecorrido: 82400, origDepth: 16.0, costLlanta: 1257807, pInt: 3, pCen: 2, pCenExt: 2, pExt: 2, psi: 96, tipo: "Inspección de desmontaje", estado: "Fin de vida útil", obsProf: "Desmontada para envío a reencauche", obsPsi: "", createdBy: "Carlos Ramírez", createdAt: "2026-09-17 10:57" },
+        { id: 1002, date: "2026-09-17", time: "10:57", tireId: 1,   tireCode: "7315095", tireName: "MICHELIN XZE2 385/65R22.5", vida: "VN", vehicleId: 1, pos: 1, odometerKm: 334549.6, kmRecorrido: 0, origDepth: 16.0, costLlanta: 1257807, pInt: 16, pCen: 16, pCenExt: 16, pExt: 16, psi: 110, tipo: "Inspección de montaje", estado: "Normal", obsProf: "Inspección de montaje inicial", obsPsi: "Calibrada a 110 PSI", createdBy: "Carlos Ramírez", createdAt: "2026-09-17 10:57" },
+        { id: 1003, date: "2026-09-17", time: "10:57", tireId: 2,   tireCode: "7316095", tireName: "MICHELIN XZE2 385/65R22.5", vida: "VN", vehicleId: 1, pos: 2, odometerKm: 334549.6, kmRecorrido: 0, origDepth: 16.0, costLlanta: 1257807, pInt: 16, pCen: 16, pCenExt: 16, pExt: 16, psi: 110, tipo: "Inspección de montaje", estado: "Normal", obsProf: "Inspección de montaje inicial", obsPsi: "Calibrada a 110 PSI", createdBy: "Carlos Ramírez", createdAt: "2026-09-17 10:57" },
+        { id: 1004, date: "2026-12-10", time: "10:04", tireId: 1,   tireCode: "7315095", tireName: "MICHELIN XZE2 385/65R22.5", vida: "VN", vehicleId: 1, pos: 1, odometerKm: 363243.8, kmRecorrido: 28694.2, origDepth: 16.0, costLlanta: 1257807, pInt: 11, pCen: 12, pCenExt: 12, pExt: 11, psi: 108, tipo: "Inspección periódica", estado: "Normal", obsProf: "Desgaste parejo", obsPsi: "Presión adecuada", createdBy: "Laura Mendoza", createdAt: "2026-12-10 10:09" },
+        { id: 1005, date: "2026-12-10", time: "10:04", tireId: 2,   tireCode: "7316095", tireName: "MICHELIN XZE2 385/65R22.5", vida: "VN", vehicleId: 1, pos: 2, odometerKm: 363243.8, kmRecorrido: 28694.2, origDepth: 16.0, costLlanta: 1257807, pInt: 12, pCen: 13, pCenExt: 12, pExt: 9, psi: 106, tipo: "Inspección periódica", estado: "Desgaste hombro exterior", obsProf: "Diferencia 3mm interior vs exterior, revisar alineación", obsPsi: "", createdBy: "Laura Mendoza", createdAt: "2026-12-10 10:09" },
+        { id: 1006, date: "2026-12-10", time: "10:04", tireId: 3,   tireCode: "67080125", tireName: "BRIDGESTONE M726 295/80R22.5", vida: "VN", vehicleId: 1, pos: 3, odometerKm: 363243.8, kmRecorrido: 111233.6, origDepth: 21.0, costLlanta: 1213295, pInt: 8, pCen: 5, pCenExt: 5, pExt: 7, psi: 102, tipo: "Inspección periódica", estado: "Desgaste central", obsProf: "Leve desgaste en centro", obsPsi: "", createdBy: "Laura Mendoza", createdAt: "2026-12-10 10:09" },
+        { id: 1007, date: "2026-12-10", time: "10:04", tireId: 8,   tireCode: "67030125", tireName: "BRIDGESTONE M726 295/80R22.5", vida: "VN", vehicleId: 1, pos: 8, odometerKm: 363243.8, kmRecorrido: 111233.6, origDepth: 21.0, costLlanta: 1213295, pInt: 7, pCen: 2, pCenExt: 5, pExt: 7, psi: 86, tipo: "Inspección periódica", estado: "Labrado crítico", obsProf: "Surco central en 2mm y presión baja. Programar desmontaje", obsPsi: "Válvula con fuga leve", createdBy: "Laura Mendoza", createdAt: "2026-12-10 10:09" }
+      ],
+      rotations: [
+        { id: 1, date: "2026-10-05", time: "14:20", vehicleId: 1, odometerKm: 345100, cost: 120000, summary: "Pos. 3 ↔ Pos. 6 (67080125 ↔ 67050125)", notes: "Rotación preventiva en eje 2" }
+      ],
+      alignments: [
+        { id: 1, date: "2026-08-18", vehicleId: 1, odometerKm: 318400, scope: "Eje 1 (Direccional) + Ejes 2 y 3 (Tándem)", toeBefore: "+4.2 mm", toeAfter: "+0.8 mm", camberBefore: "-1.1°", camberAfter: "-0.2°", caster: "+3.4°", balanced: true, workshop: "Serviteca Pesados Calle 13", cost: 340000, notes: "Alineación general y balanceo direccionales." }
+      ],
+      config: {
+        minRetireMm: 3.0,
+        warnMm: 5.5,
+        alignThresholdMm: 2.0,
+        rotateThresholdMm: 3.0,
+        dimensions: ["385/65R22.5", "295/80R22.5", "235/75R17.5", "215/75R17.5", "11R22.5"],
+        brands: ["MICHELIN — XZE2 / X MULTI", "BRIDGESTONE — M726 / R268", "GOODYEAR — KMAX D / S", "HANKOOK — AH37 / DH37", "CONTINENTAL — HSR2", "PIRELLI — FR01 / TR01"],
+        retreadBands: ["Bandag BDR-HG (Tracción 20mm)", "Bandag B197 (Direccional 16mm)", "Vipals VL110 (Mixta 18mm)", "Michelin Remix X Multi (19mm)"],
+        endLifeReasons: ["Desgaste normal (límite legal)", "Corte irreparable en flanco", "Separación de lonas / carcasa", "Impacto / estallido en vía", "Fatiga por baja presión"]
+      },
+      indicators: {
+        availability: [
+          { type: "SEMIRREMOLQUE S2", nov: 97.2, dec: 99.6 },
+          { type: "TRACTOCAMIÓN 3 EJES", nov: 92.4, dec: 98.5 },
+          { type: "CAMIÓN 10 TN", nov: 94.1, dec: 98.9 },
+          { type: "CAMIÓN 9.5 TN", nov: 97.7, dec: 100.0 },
+          { type: "TURBO ELÉCTRICO", nov: 87.5, dec: 98.4 },
+          { type: "TURBO 5.0 TN", nov: 99.1, dec: 100.0 },
+          { type: "TRACTO 2 EJES", nov: 96.3, dec: 100.0 },
+          { type: "TURBO 5.5 TN", nov: 66.2, dec: 91.0 }
+        ],
+        maintCosts: [
+          { label: "Preventivo", val: 14800000 },
+          { label: "Correctivo", val: 9200000 },
+          { label: "Llantas", val: 7650000 },
+          { label: "Alineación/Rot.", val: 2150000 }
+        ]
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+    let ui = {
+      section: "tires", // dashboard | tires | warehouse | vehicles | config
+      configSub: "generales", // generales | dimensiones | marcas | bandas | motivos
+      configMenuOpen: false,
+      sidebarCollapsed: false,
+      vehicleId: 1,
+      activeTab: "mounted",
+      selectedPos: 1,
+      showConventions: false,
+      mountSelectedPos: null,
+      mountSearch: "",
+      modifySubTab: "profundidades",
+      modifyFilters: { from: "2026-09-01", to: "2026-12-31", code: "", type: "Todas" },
+      rotationStaging: null,
+      kpiScope: "fleet"
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. FÓRMULAS Y UTILIDADES
+    // =========================================================================
+    const fmtNum = (n, dec = 2) => Number(n || 0).toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmtCOP = (n, dec = 2) => "$" + fmtNum(n, dec);
+    const getVehicle = (id = ui.vehicleId) => state.vehicles.find(v => v.id === id) || state.vehicles[0];
+    const getTireAt = (vehicleId, pos) => state.tires.find(t => t.status === "Montada" && t.vehicleId === vehicleId && t.pos === pos) || null;
+
+    const SEMAFORO_RANGES = [
+      { order: 1, key: "critico",  range: "0 - 3",   label: "Crítico",  full: "0 - 3 Crítico",   color: "#ef231c", textColor: "#ffffff" },
+      { order: 2, key: "alto",     range: "4 - 7",   label: "Alto",     full: "4 - 7 Alto",      color: "#fff000", textColor: "#111827" },
+      { order: 3, key: "moderado", range: "8 - 12",  label: "Moderado", full: "8 - 12 Moderado", color: "#b4df9d", textColor: "#111827" },
+      { order: 4, key: "bajo",     range: "13 - 23", label: "Bajo",     full: "13 - 23 Bajo",    color: "#00b050", textColor: "#ffffff" }
+    ];
+
+    const SEMAFORO_HISTORY = [
+      { year: 2024, month: "dic", c1: 241, c2: 744, c3: 976, c4: 533 },
+      { year: 2025, month: "ene", c1: 231, c2: 774, c3: 929, c4: 530 },
+      { year: 2025, month: "feb", c1: 145, c2: 669, c3: 912, c4: 754 },
+      { year: 2025, month: "mar", c1: 146, c2: 625, c3: 876, c4: 826 },
+      { year: 2025, month: "abr", c1: 179, c2: 679, c3: 879, c4: 758 },
+      { year: 2025, month: "may", c1: 214, c2: 603, c3: 952, c4: 657 },
+      { year: 2025, month: "jun", c1: 184, c2: 543, c3: 906, c4: 637 },
+      { year: 2025, month: "jul", c1: 216, c2: 534, c3: 939, c4: 567 },
+      { year: 2025, month: "ago", c1: 182, c2: 545, c3: 930, c4: 525 },
+      { year: 2025, month: "sep", c1: 179, c2: 510, c3: 944, c4: 546 },
+      { year: 2025, month: "oct", c1: 195, c2: 524, c3: 997, c4: 450 },
+      { year: 2025, month: "nov", c1: 158, c2: 474, c3: 974, c4: 542 },
+      { year: 2025, month: "dic", c1: 158, c2: 474, c3: 974, c4: 542 },
+      { year: 2026, month: "ene", c1: 187, c2: 485, c3: 966, c4: 514 },
+      { year: 2026, month: "feb", c1: 162, c2: 478, c3: 949, c4: 561 },
+      { year: 2026, month: "mar", c1: 145, c2: 461, c3: 940, c4: 595 },
+      { year: 2026, month: "abr", c1: 131, c2: 447, c3: 955, c4: 603 },
+      { year: 2026, month: "may", c1: 117, c2: 431, c3: 964, c4: 623 },
+      { year: 2026, month: "jun", c1: 118, c2: 434, c3: 957, c4: 627 },
+      { year: 2026, month: "jul", c1: 109, c2: 426, c3: 957, c4: 644 },
+      { year: 2026, month: "ago", c1: 81,  c2: 367, c3: 925, c4: 771 },
+      { year: 2026, month: "sep", c1: 62,  c2: 328, c3: 899, c4: 844 },
+      { year: 2026, month: "oct", c1: 58,  c2: 276, c3: 879, c4: 908 },
+      { year: 2026, month: "nov", c1: 62,  c2: 250, c3: 863, c4: 948 }
+    ];
+
+    function classifySemaforo(depthMm) {
+      const d = Number(depthMm || 0);
+      if (d <= 3.0) return SEMAFORO_RANGES[0];
+      if (d <= 7.0) return SEMAFORO_RANGES[1];
+      if (d <= 12.0) return SEMAFORO_RANGES[2];
+      return SEMAFORO_RANGES[3];
+    }
+
+    function computeSemaforoCounts(vehicleId = null) {
+      const mounted = state.tires.filter(t => t.status === "Montada" && (vehicleId === null || t.vehicleId === vehicleId));
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      mounted.forEach(t => {
+        const minD = Math.min(t.pInt, t.pCen, t.pCenExt, t.pExt);
+        counts[classifySemaforo(minD).order] += 1;
+      });
+      return { counts, total: mounted.length };
+    }
+
+    function drawSemaforoChart(canvasId) {
+      const cv = document.getElementById(canvasId);
+      if (!cv) return;
+      const st = getComputedStyle(document.documentElement);
+      const fg = st.getPropertyValue("--foreground").trim() || "#1e293b";
+      const muted = st.getPropertyValue("--muted-foreground").trim() || "#64748b";
+      const border = st.getPropertyValue("--border").trim() || "#cbd5e1";
+
+      const live = computeSemaforoCounts(null);
+      const series = [
+        ...SEMAFORO_HISTORY,
+        { year: 2026, month: "dic*", c1: live.counts[1], c2: live.counts[2], c3: live.counts[3], c4: live.counts[4], isLive: true }
+      ];
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(cv.getBoundingClientRect().width, 920);
+      const h = 360;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 14, padR = 14, padT = 18, padB = 82;
+      const chartH = h - padT - padB;
+      const chartW = w - padL - padR;
+      const step = chartW / series.length;
+      const bw = Math.max(18, Math.min(28, step * 0.64));
+      const baseY = padT + chartH;
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, baseY);
+      ctx.lineTo(w - padR, baseY);
+      ctx.stroke();
+
+      series.forEach((row, i) => {
+        const cx = padL + step * i + step / 2;
+        const x = cx - bw / 2;
+        const tot = Math.max(1, row.c1 + row.c2 + row.c3 + row.c4);
+        const vals = [row.c1, row.c2, row.c3, row.c4];
+        let curY = baseY;
+
+        vals.forEach((val, idx) => {
+          const segH = (val / tot) * chartH;
+          if (segH <= 0) return;
+          const r = SEMAFORO_RANGES[idx];
+          const topY = curY - segH;
+          ctx.fillStyle = r.color;
+          ctx.fillRect(x, topY, bw, segH);
+
+          if (segH >= 14 && val > 0) {
+            ctx.fillStyle = r.textColor;
+            ctx.font = "700 12px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(val), cx, topY + segH / 2);
+          }
+          curY = topY;
+        });
+
+        if (row.isLive) {
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 2]);
+          ctx.strokeRect(x - 1, padT, bw + 2, chartH);
+          ctx.setLineDash([]);
+        }
+
+        ctx.fillStyle = row.isLive ? fg : muted;
+        ctx.font = (row.isLive ? "700 " : "500 ") + "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(row.month, cx, baseY + 18);
+      });
+
+      const groups = [];
+      series.forEach((row, i) => {
+        const last = groups[groups.length - 1];
+        if (!last || last.year !== row.year) groups.push({ year: row.year, start: i, end: i });
+        else last.end = i;
+      });
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      groups.forEach((g, idx) => {
+        const xStart = padL + g.start * step;
+        const xEnd = padL + (g.end + 1) * step;
+        if (idx === 0) {
+          ctx.beginPath(); ctx.moveTo(xStart, baseY); ctx.lineTo(xStart, baseY + 46); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(xEnd, baseY); ctx.lineTo(xEnd, baseY + 46); ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.font = "600 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(g.year), (xStart + xEnd) / 2, baseY + 40);
+      });
+
+      const legendItems = SEMAFORO_RANGES.map(r => ({ color: r.color, text: `${r.order} · ${r.full}` }));
+      ctx.font = "600 12px sans-serif";
+      const totalLegW = legendItems.reduce((s, it) => s + 16 + ctx.measureText(it.text).width + 20, -20);
+      let lx = Math.max(padL, (w - totalLegW) / 2);
+      const ly = h - 14;
+      legendItems.forEach(it => {
+        ctx.fillStyle = it.color;
+        ctx.fillRect(lx, ly - 10, 11, 11);
+        ctx.strokeStyle = border;
+        ctx.strokeRect(lx, ly - 10, 11, 11);
+        ctx.fillStyle = fg;
+        ctx.textAlign = "left";
+        ctx.fillText(it.text, lx + 16, ly);
+        lx += 16 + ctx.measureText(it.text).width + 20;
+      });
+    }
+
+    function tireMetrics(t, v) {
+      const retireMm = state.config?.minRetireMm ?? MIN_RETIRE_MM;
+      const profMin = Math.min(t.pInt, t.pCen, t.pCenExt, t.pExt);
+      const profEff = Math.max(1, t.origDepth - retireMm);
+      const mmGastados = Math.max(0, Number((t.origDepth - profMin).toFixed(2)));
+      const kmEnVeh = Math.max(0, Number(((t.lastDepthKm || v.odometerKm) - (t.mountKm || 0)).toFixed(2)));
+      const kmTotal = Number((kmEnVeh + (t.kmTotalPrior || 0)).toFixed(2));
+      const kmPorMm = mmGastados > 0 ? kmTotal / mmGastados : 0;
+      const costoPorMm = t.origDepth > 0 ? t.cost / t.origDepth : 0;
+      const costoMmGastados = costoPorMm * mmGastados;
+      const cpkmProp = kmTotal > 0 ? costoMmGastados / kmTotal : 0;
+      const cpkmReal = kmTotal > 0 ? t.cost / kmTotal : 0;
+      return { profMin, profEff, mmGastados, kmEnVeh, kmTotal, kmPorMm, costoPorMm, costoMmGastados, cpkmProp, cpkmReal };
+    }
+
+    function inspMetrics(ins) {
+      const profMin = Math.min(ins.pInt, ins.pCen, ins.pCenExt, ins.pExt);
+      const mmGastados = Math.max(0, Number((ins.origDepth - profMin).toFixed(2)));
+      const pctDesgaste = ins.origDepth > 0 ? (mmGastados / ins.origDepth) * 100 : 0;
+      const costoPorMm = ins.origDepth > 0 ? ins.costLlanta / ins.origDepth : 0;
+      const costoMm = costoPorMm * mmGastados;
+      const kmMm = mmGastados > 0 ? (ins.kmRecorrido / mmGastados) : 0;
+      const cpkmProp = ins.kmRecorrido > 0 ? (costoMm / ins.kmRecorrido) : 0;
+      const cpkmReal = ins.kmRecorrido > 0 ? (ins.costLlanta / ins.kmRecorrido) : 0;
+      return { profMin, mmGastados, pctDesgaste, costoMm, kmMm, cpkmProp, cpkmReal };
+    }
+
+    function computeAxleSuggestions(v) {
+      const spec = AXLE_SPECS[v.axleConfig];
+      const alignTh = state.config?.alignThresholdMm ?? 2.0;
+      const rotTh = state.config?.rotateThresholdMm ?? 3.0;
+      const suggestions = [];
+      Object.entries(spec.axles).forEach(([axleNum, posList]) => {
+        const tires = posList.map(p => getTireAt(v.id, p));
+        if (tires.some(t => !t)) return;
+        const uneven = tires.filter(t => Math.abs(t.pInt - t.pExt) >= alignTh);
+        if (uneven.length > 0) {
+          suggestions.push({ type: "Alinear", axle: Number(axleNum), msg: `Eje ${axleNum}: diferencia ≥ ${alignTh} mm entre interior y exterior en pos. ${uneven.map(t => t.pos).join(", ")}. Se sugiere ALINEAR.` });
+        }
+        const depths = tires.map(t => Math.min(t.pInt, t.pCen, t.pCenExt, t.pExt));
+        if (Math.max(...depths) - Math.min(...depths) >= rotTh) {
+          suggestions.push({ type: "Rotar", axle: Number(axleNum), msg: `Eje ${axleNum}: diferencia ≥ ${rotTh} mm entre llantas del mismo eje (${Math.min(...depths)} vs ${Math.max(...depths)} mm). Se sugiere ROTAR.` });
+        }
+      });
+      return suggestions;
+    }
+
+    function countGlobalAlerts() {
+      let c = 0;
+      const retireMm = state.config?.minRetireMm ?? MIN_RETIRE_MM;
+      state.tires.filter(t => t.status === "Montada").forEach(t => {
+        if (Math.min(t.pInt, t.pCen, t.pCenExt, t.pExt) < retireMm) c++;
+      });
+      state.vehicles.forEach(v => { c += computeAxleSuggestions(v).length; });
+      return c;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.style.borderColor = isError ? "var(--error)" : "var(--success)";
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+    }
+
+    function validateGrooveInputs(code, pos, entered, maxVals, minVals = [0, 0, 0, 0], upperLabel = "última medición registrada") {
+      const names = ["P. Interior", "P. Centro", "P. Cen. Ext.", "P. Exterior"];
+      const EPS = 1e-6;
+      const errors = [];
+      const badIndices = [];
+      entered.forEach((v, idx) => {
+        const mx = maxVals[idx];
+        const mn = minVals[idx];
+        if (!Number.isFinite(v) || v < 0) {
+          errors.push(`Llanta ${code} (Pos. ${pos}) · ${names[idx]}: no puede ser negativa.`);
+          badIndices.push(idx);
+        } else if (v > mx + EPS) {
+          errors.push(`Llanta ${code} (Pos. ${pos}) · ${names[idx]}: ${v.toFixed(1)} mm supera ${upperLabel} (${mx.toFixed(1)} mm).`);
+          badIndices.push(idx);
+        } else if (v < mn - EPS) {
+          errors.push(`Llanta ${code} (Pos. ${pos}) · ${names[idx]}: ${v.toFixed(1)} mm es menor que una inspección posterior (${mn.toFixed(1)} mm).`);
+          badIndices.push(idx);
+        }
+      });
+      return { errors, badIndices };
+    }
+
+    function openModal(title, html) {
+      const root = document.getElementById("modalRoot");
+      root.className = "modal-backdrop";
+      root.innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+          <div class="flex items-center justify-between px-5 py-3 border-b border-[var(--border)]">
+            <h3 class="font-bold text-sm">${title}</h3>
+            <button id="closeModalBtn" class="btn-secondary text-xs py-1 px-2">✕</button>
+          </div>
+          <div class="p-5">${html}</div>
+        </div>
+      `;
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+    }
+    function closeModal() {
+      const root = document.getElementById("modalRoot");
+      root.className = "hidden"; root.innerHTML = "";
+    }
+
+    // =========================================================================
+    // 3. MENÚ LATERAL
+    // =========================================================================
+    function renderSidebar() {
+      const bodegaCount = state.tires.filter(t => t.status === "Bodega").length;
+      document.getElementById("bellCount").textContent = countGlobalAlerts();
+
+      const desktopSide = document.getElementById("desktopSidebar");
+      if (ui.sidebarCollapsed) desktopSide.classList.add("lg:!hidden");
+      else desktopSide.classList.remove("lg:!hidden");
+
+      const navHtml = `
+        <button class="side-item ${ui.section === "dashboard" ? "active" : ""}" data-sec="dashboard">
+          <span>📊 Tablero de Indicadores</span>
+        </button>
+        <button class="side-item ${ui.section === "tires" ? "active" : ""}" data-sec="tires">
+          <span>🛞 Llantas del Vehículo</span>
+          <span class="badge badge-success">8</span>
+        </button>
+        <button class="side-item ${ui.section === "warehouse" ? "active" : ""}" data-sec="warehouse">
+          <span>📦 Bodega de Llantas</span>
+          <span class="badge badge-neutral">${bodegaCount}</span>
+        </button>
+        <button class="side-item ${ui.section === "vehicles" ? "active" : ""}" data-sec="vehicles">
+          <span>🚛 Vehículos</span>
+          <span class="badge badge-neutral">${state.vehicles.length}</span>
+        </button>
+
+        <div class="pt-2 mt-2 border-t border-[var(--border)]">
+          <button id="configAccordionBtn" class="side-item ${ui.section === "config" ? "active" : ""}">
+            <span>⚙️ Config. Llantas</span>
+            <span class="text-xs">${ui.configMenuOpen ? "▾" : "▸"}</span>
+          </button>
+          ${ui.configMenuOpen ? `
+            <div class="mt-1 space-y-0.5">
+              ${[
+                ["generales", "Generales"],
+                ["dimensiones", "Dimensiones"],
+                ["marcas", "Marcas y Modelos"],
+                ["bandas", "Bandas de Reencauche"],
+                ["motivos", "Motivos de Fin de Vida"]
+              ].map(([k, lbl]) => `
+                <button class="side-subitem ${ui.section === "config" && ui.configSub === k ? "active" : ""}" data-cfg="${k}">▸ ${lbl}</button>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      document.getElementById("sidebarNav").innerHTML = navHtml;
+      document.getElementById("mobileSidebarNav").innerHTML = navHtml;
+
+      document.querySelectorAll("[data-sec]").forEach(btn => {
+        btn.onclick = () => {
+          ui.section = btn.dataset.sec;
+          document.getElementById("mobileDrawer").classList.add("hidden");
+          renderAll();
+        };
+      });
+      document.querySelectorAll("#configAccordionBtn").forEach(btn => {
+        btn.onclick = () => {
+          ui.configMenuOpen = !ui.configMenuOpen;
+          if (ui.configMenuOpen) ui.section = "config";
+          renderAll();
+        };
+      });
+      document.querySelectorAll("[data-cfg]").forEach(btn => {
+        btn.onclick = () => {
+          ui.section = "config";
+          ui.configSub = btn.dataset.cfg;
+          document.getElementById("mobileDrawer").classList.add("hidden");
+          renderAll();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 4. DIAGRAMA SVG DE EJES
+    // =========================================================================
+    function renderVehicleDiagramSVG(v, options = {}) {
+      const { selectedPos = null, clickable = true, customMap = null, showCodesUnder = false, emptyHighlight = false } = options;
+      const is6x4 = v.axleConfig === "6x4";
+      const svgW = showCodesUnder ? 340 : 246;
+      const svgH = is6x4 ? (showCodesUnder ? 470 : 390) : (showCodesUnder ? 375 : 305);
+      const cx = svgW / 2;
+      const retireMm = state.config?.minRetireMm ?? MIN_RETIRE_MM;
+      const warnMm = state.config?.warnMm ?? 5.5;
+
+      const getTireForPos = (pos) => {
+        if (customMap) {
+          const tid = customMap[pos];
+          return tid ? state.tires.find(t => t.id === tid) : null;
+        }
+        return getTireAt(v.id, pos);
+      };
+
+      const drawTire = (pos, x, y, tiltDeg = 0) => {
+        const t = getTireForPos(pos);
+        const isSel = selectedPos === pos;
+        const w = 34, h = 62;
+
+        if (!t) {
+          return `
+            <g class="${clickable ? "tire-svg-node" : ""}" data-svg-pos="${pos}" transform="rotate(${tiltDeg} ${x + w/2} ${y + h/2})">
+              <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"
+                fill="var(--content)" stroke="${isSel || emptyHighlight ? "var(--success)" : "var(--muted-foreground)"}"
+                stroke-width="${isSel ? 3 : 1.8}" stroke-dasharray="5 3" />
+              <text x="${x + w/2}" y="${y + 27}" text-anchor="middle" fill="var(--success)" font-size="13" font-weight="700">${pos}</text>
+              <text x="${x + w/2}" y="${y + 46}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">+</text>
+            </g>
+            ${showCodesUnder ? `<text x="${x + w/2}" y="${y + h + 15}" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="600">Vacía</text>` : ""}
+          `;
+        }
+
+        const minD = Math.min(t.pInt, t.pCen, t.pCenExt, t.pExt);
+        const wearColor = minD < retireMm ? "var(--error)" : minD <= warnMm ? "var(--warning)" : "var(--success)";
+
+        return `
+          <g class="${clickable ? "tire-svg-node" : ""}" data-svg-pos="${pos}">
+            <g transform="rotate(${tiltDeg} ${x + w/2} ${y + h/2})">
+              <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#4b5563" stroke="${isSel ? "var(--success)" : "#1f2937"}" stroke-width="${isSel ? 3.2 : 1.6}" />
+              <line x1="${x + 10}" y1="${y + 4}" x2="${x + 10}" y2="${y + h - 4}" stroke="#374151" stroke-width="2" />
+              <line x1="${x + 17}" y1="${y + 4}" x2="${x + 17}" y2="${y + h - 4}" stroke="#374151" stroke-width="2" />
+              <line x1="${x + 24}" y1="${y + 4}" x2="${x + 24}" y2="${y + h - 4}" stroke="#374151" stroke-width="2" />
+              <rect x="${x + 3}" y="${y + h - 6}" width="${w - 6}" height="5" rx="2" fill="${wearColor}" />
+              <text x="${x + w/2}" y="${y + 23}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" style="text-shadow:0 1px 3px #000">${pos}</text>
+              <text x="${x + w/2}" y="${y + 44}" text-anchor="middle" fill="#f3f4f6" font-size="12" font-family="monospace" font-weight="700">${minD}m</text>
+            </g>
+            ${showCodesUnder ? `<text x="${x + w/2}" y="${y + h + 15}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace" font-weight="600">${t.code.slice(-6)}</text>` : ""}
+          </g>
+        `;
+      };
+
+      const chasisW = 36, chasisH = is6x4 ? 268 : 190, chasisY = 18;
+      const repPos = is6x4 ? 11 : 7;
+      const repY = is6x4 ? (showCodesUnder ? 378 : 306) : (showCodesUnder ? 286 : 228);
+
+      return `
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" class="max-w-full h-auto select-none">
+          <rect x="${cx - chasisW/2}" y="${chasisY}" width="${chasisW}" height="${chasisH}" rx="3" fill="var(--content)" stroke="var(--muted-foreground)" stroke-width="1.5" />
+          <line x1="${cx - 82}" y1="54" x2="${cx - chasisW/2 - 4}" y2="54" stroke="var(--warning)" stroke-width="2.5" />
+          <line x1="${cx + chasisW/2 + 4}" y1="54" x2="${cx + 82}" y2="54" stroke="var(--warning)" stroke-width="2.5" />
+          ${drawTire(1, cx - 118, 22, 9)}
+          ${drawTire(2, cx + 84,  22, 9)}
+
+          <line x1="${cx - 50}" y1="${showCodesUnder ? 176 : 162}" x2="${cx - chasisW/2 - 4}" y2="${showCodesUnder ? 176 : 162}" stroke="var(--success)" stroke-width="2.5" />
+          <line x1="${cx + chasisW/2 + 4}" y1="${showCodesUnder ? 176 : 162}" x2="${cx + 50}" y2="${showCodesUnder ? 176 : 162}" stroke="var(--success)" stroke-width="2.5" />
+          ${drawTire(3, cx - 122, showCodesUnder ? 145 : 131)}
+          ${drawTire(4, cx - 84,  showCodesUnder ? 145 : 131)}
+          ${drawTire(5, cx + 50,  showCodesUnder ? 145 : 131)}
+          ${drawTire(6, cx + 88,  showCodesUnder ? 145 : 131)}
+
+          ${is6x4 ? `
+            <line x1="${cx - 50}" y1="${showCodesUnder ? 268 : 238}" x2="${cx - chasisW/2 - 4}" y2="${showCodesUnder ? 268 : 238}" stroke="var(--success)" stroke-width="2.5" />
+            <line x1="${cx + chasisW/2 + 4}" y1="${showCodesUnder ? 268 : 238}" x2="${cx + 50}" y2="${showCodesUnder ? 268 : 238}" stroke="var(--success)" stroke-width="2.5" />
+            ${drawTire(7,  cx - 122, showCodesUnder ? 237 : 207)}
+            ${drawTire(8,  cx - 84,  showCodesUnder ? 237 : 207)}
+            ${drawTire(9,  cx + 50,  showCodesUnder ? 237 : 207)}
+            ${drawTire(10, cx + 88,  showCodesUnder ? 237 : 207)}
+          ` : ""}
+
+          <text x="${cx}" y="${repY - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">Repuesto(s)</text>
+          ${drawTire(repPos, cx - 17, repY)}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. CONTROLADOR DE SECCIONES PRINCIPALES
+    // =========================================================================
+    function renderAll() {
+      renderSidebar();
+      if (ui.section === "dashboard") renderSectionDashboard();
+      else if (ui.section === "tires") renderSectionTires();
+      else if (ui.section === "warehouse") renderSectionWarehouse();
+      else if (ui.section === "vehicles") renderSectionVehicles();
+      else if (ui.section === "config") renderSectionConfig();
+    }
+
+    // ---- SECCIÓN A: TABLERO DE INDICADORES (como image.png) ----
+    function renderSectionDashboard() {
+      const main = document.getElementById("appMain");
+      main.innerHTML = `
+        <div class="space-y-5 max-w-6xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg font-bold">Tablero de Indicadores</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Disponibilidad por Mantenimiento y Costos Operativos · Diciembre/2026</p>
+            </div>
+            <button id="goTiresQuickBtn" class="btn-green">🛞 Ir a Llantas del Vehículo →</button>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div class="text-center">
+              <div class="font-bold text-base">Semáforo de llantas</div>
+              <div class="text-xs text-[var(--muted-foreground)]">1: 0–3 Crítico · 2: 4–7 Alto · 3: 8–12 Moderado · 4: 13–23 Bajo (Histórico 2024–2026 + dic* en vivo)</div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <canvas id="dashSemaforoChart" class="w-full min-w-[920px] h-[360px] block"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div class="text-center">
+              <div class="font-bold text-base">Disponibilidad Por Mantenimiento</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Comparativo por tipo de vehículo · Hasta Noviembre 15 vs. Hasta Diciembre 15</div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <canvas id="availChart" class="w-full h-72 block"></canvas>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <div class="font-bold text-sm text-center">Costo Por Tipo de Mantenimiento (Últimos 3 meses)</div>
+              <canvas id="costTypeChart" class="w-full h-56 block"></canvas>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="font-bold text-sm">Alertas Activas de Llantas</div>
+              <div class="divide-y divide-[var(--border)] text-xs">
+                ${state.vehicles.flatMap(v => {
+                  const arr = computeAxleSuggestions(v).map(s => ({ plate: v.plate, vid: v.id, sev: "warning", txt: s.msg, tab: s.type === "Alinear" ? "align" : "rotate" }));
+                  state.tires.filter(t => t.status === "Montada" && t.vehicleId === v.id && Math.min(t.pInt,t.pCen,t.pCenExt,t.pExt) < state.config.minRetireMm).forEach(t => {
+                    arr.unshift({ plate: v.plate, vid: v.id, sev: "error", txt: `Llanta ${t.code} (Pos. ${t.pos}) en ${Math.min(t.pInt,t.pCen,t.pCenExt,t.pExt)} mm — Desmontar`, tab: "dismount" });
+                  });
+                  return arr;
+                }).map(a => `
+                  <div class="py-2 flex items-center justify-between gap-2">
+                    <div>
+                      <span class="badge ${a.sev === "error" ? "badge-error" : "badge-warning"} mr-1">${a.plate}</span>
+                      <span>${a.txt}</span>
+                    </div>
+                    <button class="btn-secondary py-0.5 px-2 text-xs shrink-0" data-dash-jump="${a.vid}:${a.tab}">Atender →</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("goTiresQuickBtn").onclick = () => { ui.section = "tires"; renderAll(); };
+      document.querySelectorAll("[data-dash-jump]").forEach(b => {
+        b.onclick = () => {
+          const [vid, tab] = b.dataset.dashJump.split(":");
+          ui.vehicleId = Number(vid); ui.section = "tires"; ui.activeTab = tab;
+          if (tab === "rotate") initRotationStaging(getVehicle());
+          renderAll();
+        };
+      });
+      requestAnimationFrame(drawDashboardCharts);
+    }
+
+    function drawDashboardCharts() {
+      drawSemaforoChart("dashSemaforoChart");
+      const st = getComputedStyle(document.documentElement);
+      const fg = st.getPropertyValue("--foreground").trim() || "#1e293b";
+      const muted = st.getPropertyValue("--muted-foreground").trim() || "#64748b";
+      const border = st.getPropertyValue("--border").trim() || "#cbd5e1";
+      const c1 = st.getPropertyValue("--chart-1").trim() || "#0ea5e9";
+      const c4 = st.getPropertyValue("--chart-4").trim() || "#4f46e5";
+      const c2 = st.getPropertyValue("--chart-2").trim() || "#10b981";
+      const c3 = st.getPropertyValue("--chart-3").trim() || "#f59e0b";
+
+      const cv1 = document.getElementById("availChart");
+      if (cv1) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(cv1.getBoundingClientRect().width, 620), h = 288;
+        cv1.width = w * dpr; cv1.height = h * dpr;
+        const ctx = cv1.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const data = state.indicators.availability;
+        const padL = 42, padR = 16, padT = 26, padB = 56;
+        const usableH = h - padT - padB;
+        const step = (w - padL - padR) / data.length;
+        const bw = Math.min(22, (step - 14) / 2);
+
+        // Legend
+        ctx.font = "12px sans-serif";
+        ctx.fillStyle = c1; ctx.fillRect(w / 2 - 140, 4, 10, 10);
+        ctx.fillStyle = muted; ctx.textAlign = "left"; ctx.fillText("Hasta Noviembre 15", w / 2 - 126, 13);
+        ctx.fillStyle = c4; ctx.fillRect(w / 2 + 12, 4, 10, 10);
+        ctx.fillStyle = muted; ctx.fillText("Hasta Diciembre 15", w / 2 + 26, 13);
+
+        // Grid 0, 50, 100
+        [0, 50, 100].forEach(pct => {
+          const y = h - padB - (pct / 100) * usableH;
+          ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.fillStyle = muted; ctx.textAlign = "right"; ctx.fillText(pct + "%", padL - 6, y + 4);
+        });
+
+        data.forEach((d, i) => {
+          const cx = padL + step * i + step / 2;
+          const h1 = (d.nov / 100) * usableH;
+          const h2 = (d.dec / 100) * usableH;
+
+          ctx.fillStyle = c1;
+          ctx.beginPath(); ctx.roundRect(cx - bw - 2, h - padB - h1, bw, h1, [3,3,0,0]); ctx.fill();
+          ctx.fillStyle = c4;
+          ctx.beginPath(); ctx.roundRect(cx + 2, h - padB - h2, bw, h2, [3,3,0,0]); ctx.fill();
+
+          ctx.fillStyle = muted; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+          const parts = d.type.split(" ");
+          ctx.fillText(parts[0], cx, h - padB + 16);
+          if (parts.length > 1) ctx.fillText(parts.slice(1).join(" "), cx, h - padB + 31);
+        });
+      }
+
+      const cv2 = document.getElementById("costTypeChart");
+      if (cv2) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(cv2.getBoundingClientRect().width, 300), h = 224;
+        cv2.width = w * dpr; cv2.height = h * dpr;
+        const ctx = cv2.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const items = state.indicators.maintCosts;
+        const colors = [c2, c3, c1, c4];
+        const maxV = Math.max(...items.map(x => x.val), 1);
+        const padL = 16, padR = 16, padT = 24, padB = 30;
+        const step = (w - padL - padR) / items.length;
+        const bw = Math.min(56, step - 18);
+
+        ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+        items.forEach((it, i) => {
+          const cx = padL + step * i + step / 2;
+          const bh = (it.val / maxV) * (h - padT - padB);
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.beginPath(); ctx.roundRect(cx - bw/2, h - padB - bh, bw, bh, [5,5,0,0]); ctx.fill();
+          ctx.fillStyle = fg; ctx.font = "700 12px monospace"; ctx.textAlign = "center";
+          ctx.fillText("$" + (it.val / 1e6).toFixed(1) + "M", cx, h - padB - bh - 6);
+          ctx.fillStyle = muted; ctx.font = "12px sans-serif";
+          ctx.fillText(it.label, cx, h - 10);
+        });
+      }
+    }
+
+    // ---- SECCIÓN B: LLANTAS DEL VEHÍCULO (8 PESTAÑAS COMPLETAS) ----
+    const TIRE_TABS = [
+      { id: "mounted",  label: "Llantas Montadas",     title: "Llantas del Vehículo" },
+      { id: "mount",    label: "Montar Llantas",       title: "Montaje de Llantas" },
+      { id: "dismount", label: "Desmontar",            title: "Desmontaje de Llantas" },
+      { id: "inspect",  label: "Crear Inspección",     title: "Crear Inspecciones" },
+      { id: "modify",   label: "Modificar Inspección", title: "Informe de Inspecciones" },
+      { id: "rotate",   label: "Rotar",                title: "Rotar en el mismo Vehículo" },
+      { id: "align",    label: "Alinear",              title: "Alineación y Balanceo" },
+      { id: "charts",   label: "Gráficas",             title: "Gráficas de Llantas" }
+    ];
+
+    function renderSectionTires() {
+      const v = getVehicle();
+      const tabObj = TIRE_TABS.find(t => t.id === ui.activeTab) || TIRE_TABS[0];
+      const mounted = state.tires.filter(t => t.status === "Montada" && t.vehicleId === v.id);
+      const critCount = mounted.filter(t => Math.min(t.pInt, t.pCen, t.pCenExt, t.pExt) < state.config.minRetireMm).length;
+      const suggestions = computeAxleSuggestions(v);
+
+      document.getElementById("appMain").innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <h1 class="text-lg font-bold">${tabObj.title}</h1>
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-[var(--muted-foreground)]">Vehículo:</label>
+                <select id="vehicleSelect" class="input-cf w-auto min-w-[235px] font-semibold">
+                  ${state.vehicles.map(veh => `<option value="${veh.id}" ${veh.id === v.id ? "selected" : ""}>${veh.plate} — ${veh.brand} ${veh.line} (${veh.axleConfig})</option>`).join("")}
+                </select>
+                <button id="updateOdoBtn" class="btn-green py-1.5 px-2.5" title="Actualizar odómetro">▶ Odómetro</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${critCount > 0 ? `<span class="badge badge-error">⚠ ${critCount} crítica(s) &lt; ${state.config.minRetireMm}mm</span>` : `<span class="badge badge-success">✓ Sin llantas críticas</span>`}
+              ${suggestions.length > 0 ? `<span class="badge badge-warning">💡 ${suggestions.length} sugerencia(s)</span>` : ""}
+            </div>
+          </div>
+
+          <nav class="tab-strip" id="tireTabBar">
+            ${TIRE_TABS.map(t => `<button data-tab="${t.id}" class="cf-tab ${ui.activeTab === t.id ? "active" : ""}">${t.label}</button>`).join("")}
+          </nav>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] border-t-0 rounded-b-xl p-4 space-y-4 -mt-4">
+            <section class="border-b border-[var(--border)] pb-3">
+              <div class="text-sm font-semibold mb-1.5">Datos del Vehículo</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-1 text-xs">
+                <div class="space-y-1">
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Vehículo:</span> <span class="font-mono font-bold text-[var(--link)]">${v.plate}</span></div>
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Odómetro Actual:</span> <span class="font-mono font-semibold">${fmtNum(v.odometerKm, 1)} km</span> <span class="text-[var(--muted-foreground)]">[${v.odoDate}]</span></div>
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Horómetro Actual:</span> ${v.horometer}</div>
+                </div>
+                <div class="space-y-1">
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Marca:</span> ${v.brand}</div>
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Tipo:</span> ${v.type} <span class="text-[var(--muted-foreground)]">(${v.motor})</span></div>
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Centro de Costo:</span> <span class="font-mono">${v.costCenter}</span></div>
+                </div>
+                <div class="space-y-1">
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Línea:</span> ${v.line}</div>
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Conductor Actual:</span> ${v.driver}</div>
+                  <div><span class="font-semibold text-[var(--muted-foreground)]">Presión Objetivo:</span> <span class="font-mono">${v.targetPsi} PSI</span></div>
+                </div>
+              </div>
+            </section>
+            <section id="tabContent" class="min-w-0"></section>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("vehicleSelect").onchange = (e) => {
+        ui.vehicleId = Number(e.target.value); ui.selectedPos = 1; ui.mountSelectedPos = null; ui.rotationStaging = null;
+        renderAll();
+      };
+      document.getElementById("updateOdoBtn").onclick = () => openOdoModal(v);
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        b.onclick = () => {
+          ui.activeTab = b.dataset.tab;
+          if (ui.activeTab === "rotate") initRotationStaging(v);
+          renderAll();
+        };
+      });
+
+      const renderers = { mounted: renderTabMounted, mount: renderTabMount, dismount: renderTabDismount, inspect: renderTabInspect, modify: renderTabModify, rotate: renderTabRotate, align: renderTabAlign, charts: renderTabCharts };
+      (renderers[ui.activeTab] || renderTabMounted)(v);
+    }
+
+    // --- TABS 1..8 ---
+    function renderTabMounted(v) {
+      const spec = AXLE_SPECS[v.axleConfig];
+      const retireMm = state.config.minRetireMm, warnMm = state.config.warnMm;
+      const rowsHtml = spec.positions.map(pos => {
+        const t = getTireAt(v.id, pos);
+        if (!t) {
+          return `
+            <tr class="${ui.selectedPos === pos ? "selected-row" : ""}" data-row-pos="${pos}">
+              <td class="font-bold text-center">${pos}</td>
+              <td colspan="18" class="text-[var(--muted-foreground)] italic">
+                Posición vacía — <button class="text-[var(--link)] underline font-semibold not-italic cursor-pointer bg-transparent border-0" data-quick-mount="${pos}">Montar Llanta en Pos. ${pos}</button>
+              </td>
+            </tr>
+          `;
+        }
+        const m = tireMetrics(t, v);
+        const depthCls = m.profMin < retireMm ? "badge-error" : m.profMin <= warnMm ? "badge-warning" : "badge-success";
+        return `
+          <tr class="${ui.selectedPos === pos ? "selected-row" : ""} cursor-pointer" data-row-pos="${pos}">
+            <td class="font-bold text-center">${pos}</td>
+            <td class="font-mono font-semibold text-[var(--link)]">${t.code}</td>
+            <td><div class="font-semibold">${t.brand} ${t.model}</div><div class="text-[var(--muted-foreground)]">${t.size}</div></td>
+            <td><span class="badge ${t.vida === "VN" ? "badge-neutral" : "badge-primary"}">${t.vida}</span></td>
+            <td class="font-mono">${t.mountDate || "-"}</td>
+            <td class="font-mono text-right">${fmtNum(t.mountKm, 1)}</td>
+            <td class="font-mono">${t.lastDepthDate || "-"}</td>
+            <td class="font-mono text-right">${fmtNum(t.lastDepthKm, 1)}</td>
+            <td class="font-mono text-right font-semibold">${fmtNum(m.kmTotal, 1)}</td>
+            <td class="font-mono text-right">${fmtNum(m.kmEnVeh, 1)}</td>
+            <td class="font-mono text-right">${fmtCOP(t.cost, 0)}</td>
+            <td class="font-mono text-right">${fmtNum(t.origDepth, 1)}</td>
+            <td class="font-mono text-right">${fmtNum(m.profEff, 1)}</td>
+            <td class="text-center"><span class="badge ${depthCls} font-mono">${fmtNum(m.profMin, 1)}</span></td>
+            <td class="font-mono text-right">${fmtNum(m.mmGastados, 1)}</td>
+            <td class="font-mono text-right">${m.kmPorMm > 0 ? fmtNum(m.kmPorMm, 1) : "0,0"}</td>
+            <td class="font-mono text-right">${fmtCOP(m.costoPorMm, 0)}</td>
+            <td class="font-mono text-right font-semibold text-[var(--primary)]">${fmtCOP(m.cpkmProp, 2)}</td>
+            <td class="font-mono text-right font-semibold">${fmtCOP(m.cpkmReal, 2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const suggestions = computeAxleSuggestions(v);
+      document.getElementById("tabContent").innerHTML = `
+        ${suggestions.length ? `<div class="info-banner mb-3 space-y-1"><div class="font-bold text-[var(--warning)]">Sugerencias Automáticas del Sistema:</div>${suggestions.map(s => `<div>• <strong>${s.type}:</strong> ${s.msg}</div>`).join("")}</div>` : ""}
+        <div class="flex flex-col xl:flex-row gap-4 items-start">
+          <div class="w-full xl:w-[260px] shrink-0 flex flex-col items-center bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+            <div class="text-xs font-semibold text-[var(--link)] self-start">Informe de Montajes Actuales</div>
+            ${renderVehicleDiagramSVG(v, { selectedPos: ui.selectedPos })}
+            <button id="toggleConvBtn" class="text-xs text-[var(--link)] underline cursor-pointer bg-transparent border-0">${ui.showConventions ? "Ocultar Convenciones" : "Ver Convenciones"}</button>
+            ${ui.showConventions ? `<div class="w-full text-xs space-y-1 border-t border-[var(--border)] pt-2 text-[var(--muted-foreground)]">
+              <div><span class="inline-block w-3 h-2 rounded bg-[var(--success)] mr-1"></span> &gt; ${warnMm} mm Óptima</div>
+              <div><span class="inline-block w-3 h-2 rounded bg-[var(--warning)] mr-1"></span> ${retireMm}–${warnMm} mm Preventivo</div>
+              <div><span class="inline-block w-3 h-2 rounded bg-[var(--error)] mr-1"></span> &lt; ${retireMm} mm Crítica</div>
+            </div>` : ""}
+          </div>
+          <div class="flex-1 min-w-0 w-full overflow-x-auto border border-[var(--border)] rounded-xl">
+            <table class="cf-table">
+              <thead><tr>
+                <th>Pos.</th><th>Cód.</th><th>Llanta</th><th>Vida</th><th>Fech. Montaje</th><th class="text-right">Med. Montaje</th>
+                <th>Fech. Últ. Prof.</th><th class="text-right">km Últ. Prof.</th><th class="text-right">km Rec. Total</th><th class="text-right">km Rec. Veh.</th>
+                <th class="text-right">Costo</th><th class="text-right">Orig.</th><th class="text-right">Efec.</th><th class="text-center">Más Baja</th>
+                <th class="text-right">mm Gast.</th><th class="text-right">km/mm</th><th class="text-right">Costo/mm</th><th class="text-right">CPkm Prop.</th><th class="text-right">CPkm Real</th>
+              </tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById("toggleConvBtn").onclick = () => { ui.showConventions = !ui.showConventions; renderTabMounted(v); };
+      document.querySelectorAll("[data-svg-pos]").forEach(el => el.onclick = () => { ui.selectedPos = Number(el.dataset.svgPos); renderTabMounted(v); });
+      document.querySelectorAll("[data-row-pos]").forEach(el => el.onclick = () => { ui.selectedPos = Number(el.dataset.rowPos); renderTabMounted(v); });
+      document.querySelectorAll("[data-quick-mount]").forEach(btn => btn.onclick = (e) => { e.stopPropagation(); ui.mountSelectedPos = Number(btn.dataset.quickMount); ui.activeTab = "mount"; renderAll(); });
+    }
+
+    function renderTabMount(v) {
+      const emptyPositions = AXLE_SPECS[v.axleConfig].positions.filter(p => !getTireAt(v.id, p));
+      if (!emptyPositions.includes(ui.mountSelectedPos)) ui.mountSelectedPos = emptyPositions[0] || null;
+      const q = ui.mountSearch.toLowerCase();
+      const available = state.tires.filter(t => t.status === "Bodega" && `${t.code} ${t.brand} ${t.model} ${t.size} ${t.vida}`.toLowerCase().includes(q));
+
+      document.getElementById("tabContent").innerHTML = `
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <div class="xl:col-span-5 space-y-4">
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+              <div class="font-bold text-sm">Datos del Montaje</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="text-[var(--muted-foreground)]">*Fecha montaje</label><input id="mntDate" type="date" value="${TODAY}" class="input-cf mt-1" /></div>
+                <div><label class="text-[var(--muted-foreground)]">*Hora</label><input id="mntTime" type="time" value="${NOW_TIME}" class="input-cf mt-1" /></div>
+                <div><label class="text-[var(--muted-foreground)]">*Medición (km)</label><input id="mntOdo" type="number" step="0.1" value="${v.odometerKm}" class="input-cf mt-1 font-mono" /></div>
+                <div><label class="text-[var(--muted-foreground)]">Proveedor</label><input id="mntProv" value="Taller Propio" class="input-cf mt-1" /></div>
+                <div class="col-span-2"><label class="text-[var(--muted-foreground)]">Observación</label><input id="mntObs" placeholder="Observación de montaje..." class="input-cf mt-1" /></div>
+              </div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 flex flex-col items-center space-y-2">
+              <div class="text-xs font-semibold">${emptyPositions.length ? `Posiciones vacías: ${emptyPositions.join(", ")} · Activa: <span class="badge badge-success">Pos. ${ui.mountSelectedPos}</span>` : `<span class="text-[var(--warning)]">Todas ocupadas. Desmonta una primero.</span>`}</div>
+              ${renderVehicleDiagramSVG(v, { selectedPos: ui.mountSelectedPos, emptyHighlight: true })}
+            </div>
+          </div>
+
+          <div class="xl:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-sm">Buscar Llantas en Bodega (${available.length})</div>
+              <button id="addNewTireQuickBtn" class="btn-secondary text-xs">＋ Crear Llanta en Bodega</button>
+            </div>
+            <input id="mountSearchInput" type="text" value="${ui.mountSearch}" placeholder="Buscar por código, marca o medida..." class="input-cf" />
+            <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+              <table class="cf-table">
+                <thead><tr><th>Código</th><th>Llanta / Medida</th><th>Vida</th><th class="text-right">Prof.</th><th class="text-right">Costo</th><th class="text-right">Acción</th></tr></thead>
+                <tbody>
+                  ${available.length ? available.map(t => `
+                    <tr>
+                      <td class="font-mono font-bold">${t.code}</td>
+                      <td><div class="font-semibold">${t.brand} ${t.model}</div><div class="text-[var(--muted-foreground)]">${t.size}</div></td>
+                      <td><span class="badge ${t.vida === "VN" ? "badge-success" : "badge-primary"}">${t.vida}</span></td>
+                      <td class="font-mono text-right">${fmtNum(t.origDepth, 1)}</td>
+                      <td class="font-mono text-right">${fmtCOP(t.cost, 0)}</td>
+                      <td class="text-right"><button class="btn-green py-1 px-2.5" data-do-mount="${t.id}" ${!ui.mountSelectedPos ? "disabled" : ""}>Montar Pos. ${ui.mountSelectedPos || "-"}</button></td>
+                    </tr>
+                  `).join("") : `<tr><td colspan="6" class="text-center py-5 text-[var(--muted-foreground)]">Sin llantas disponibles.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("mountSearchInput").oninput = (e) => { ui.mountSearch = e.target.value; renderTabMount(v); const inp = document.getElementById("mountSearchInput"); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); };
+      document.getElementById("addNewTireQuickBtn").onclick = openNewTireModal;
+      document.querySelectorAll("[data-svg-pos]").forEach(el => el.onclick = () => {
+        const p = Number(el.dataset.svgPos);
+        if (getTireAt(v.id, p)) return showToast(`Posición ${p} ocupada. Elige una vacía.`);
+        ui.mountSelectedPos = p; renderTabMount(v);
+      });
+      document.querySelectorAll("[data-do-mount]").forEach(btn => btn.onclick = () => {
+        if (!ui.mountSelectedPos) return;
+        const t = state.tires.find(x => x.id === Number(btn.dataset.doMount));
+        const mDate = document.getElementById("mntDate").value || TODAY, mTime = document.getElementById("mntTime").value || NOW_TIME;
+        const odo = Number(document.getElementById("mntOdo").value) || v.odometerKm;
+        const obs = document.getElementById("mntObs").value.trim() || "Inspección de montaje";
+        t.status = "Montada"; t.vehicleId = v.id; t.pos = ui.mountSelectedPos;
+        t.mountDate = `${mDate} ${mTime}`; t.mountKm = odo; t.lastDepthDate = `${mDate} ${mTime}`; t.lastDepthKm = odo;
+        if (odo > v.odometerKm) v.odometerKm = odo;
+        state.inspections.unshift({
+          id: Date.now(), date: mDate, time: mTime, tireId: t.id, tireCode: t.code, tireName: `${t.brand} ${t.model} ${t.size}`,
+          vida: t.vida, vehicleId: v.id, pos: t.pos, odometerKm: odo, kmRecorrido: 0, origDepth: t.origDepth, costLlanta: t.cost,
+          pInt: t.pInt, pCen: t.pCen, pCenExt: t.pCenExt, pExt: t.pExt, psi: t.psi,
+          tipo: "Inspección de montaje", estado: "Normal", obsProf: obs, obsPsi: "", createdBy: "Carlos Ramírez", createdAt: `${mDate} ${mTime}`
+        });
+        ui.selectedPos = t.pos; saveState(); renderAll();
+        showToast(`Llanta ${t.code} montada en Pos. ${t.pos}`);
+      });
+    }
+
+    function renderTabDismount(v) {
+      const mounted = state.tires.filter(t => t.status === "Montada" && t.vehicleId === v.id).sort((a, b) => a.pos - b.pos);
+      document.getElementById("tabContent").innerHTML = `
+        <form id="dismountBatchForm" class="space-y-4" novalidate>
+          <div class="flex flex-wrap items-end gap-4 text-xs">
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*Fecha desmontaje</label>
+              <div class="flex gap-1.5"><input name="date" type="date" value="${TODAY}" class="input-cf w-auto" required /><input name="time" type="time" value="${NOW_TIME}" class="input-cf w-auto" required /></div>
+            </div>
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*km desmontaje</label><input name="odometerKm" type="number" step="0.1" value="${v.odometerKm}" class="input-cf w-36 font-mono" required /></div>
+            <div class="ml-auto"><button type="submit" class="btn-green">⏏ Desmontar Seleccionadas</button></div>
+          </div>
+          <div id="dismountErrorBox" class="error-banner hidden"></div>
+          <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+            <table class="cf-table">
+              <thead><tr>
+                <th class="w-8 text-center"><input id="chkAllDismount" type="checkbox" class="accent-[var(--success)]" /></th>
+                <th>Código</th><th>Llanta</th><th class="text-center">Pos.</th>
+                <th><div class="flex items-center gap-1"><span>Destino:</span>
+                  <select id="bulkDestSelect" class="input-cf py-0.5 px-1.5 w-auto text-xs"><option value="">- Seleccione -</option><option>Bodega</option><option>Reencauche</option><option>Reparación</option><option>Fin de Vida</option></select>
+                  <button type="button" id="applyBulkDestBtn" class="btn-secondary py-0.5 px-1.5 text-xs">↓</button></div></th>
+                <th class="text-center">P. Int</th><th class="text-center">P. Cen</th><th class="text-center">P. C.Ext</th><th class="text-center">P. Ext</th><th class="text-center">Presión</th><th>Obs. Prof.</th><th>Obs. Presión</th>
+              </tr></thead>
+              <tbody>
+                ${mounted.map(t => `
+                  <tr>
+                    <td class="text-center"><input type="checkbox" class="dismount-chk accent-[var(--success)]" data-tid="${t.id}" /></td>
+                    <td class="font-mono font-bold">${t.code}</td>
+                    <td>${t.brand} ${t.model} ${t.size}</td>
+                    <td class="text-center font-bold">${t.pos}</td>
+                    <td><select name="dest_${t.id}" class="input-cf py-1 text-xs dismount-dest-sel"><option value="">- Seleccione -</option><option>Bodega</option><option>Reencauche</option><option>Reparación</option><option>Fin de Vida</option></select></td>
+                    <td class="text-center"><input name="pi_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pInt, t.origDepth)}" data-max="${Math.min(t.pInt, t.origDepth)}" value="${t.pInt}" class="input-num groove-input" /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pInt, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="pc_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pCen, t.origDepth)}" data-max="${Math.min(t.pCen, t.origDepth)}" value="${t.pCen}" class="input-num groove-input" /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pCen, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="pce_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pCenExt, t.origDepth)}" data-max="${Math.min(t.pCenExt, t.origDepth)}" value="${t.pCenExt}" class="input-num groove-input" /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pCenExt, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="pe_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pExt, t.origDepth)}" data-max="${Math.min(t.pExt, t.origDepth)}" value="${t.pExt}" class="input-num groove-input" /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pExt, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="psi_${t.id}" type="number" min="0" max="150" value="${t.psi}" class="input-num" /></td>
+                    <td><input name="obsp_${t.id}" type="text" placeholder="Motivo..." class="input-cf py-1 min-w-[120px]" /></td>
+                    <td><input name="obspri_${t.id}" type="text" placeholder="Presión..." class="input-cf py-1 min-w-[100px]" /></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </form>
+      `;
+      document.getElementById("chkAllDismount").onchange = (e) => document.querySelectorAll(".dismount-chk").forEach(c => c.checked = e.target.checked);
+      document.getElementById("applyBulkDestBtn").onclick = () => { const val = document.getElementById("bulkDestSelect").value; if (val) document.querySelectorAll(".dismount-dest-sel").forEach(s => s.value = val); };
+      document.querySelectorAll("#dismountBatchForm .groove-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const val = Number(inp.value), mx = Number(inp.dataset.max);
+          if (inp.value === "" || !Number.isFinite(val) || val < 0 || val > mx + 1e-6) inp.classList.add("input-invalid");
+          else inp.classList.remove("input-invalid");
+        });
+      });
+
+      document.getElementById("dismountBatchForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const f = ev.target, checked = [...document.querySelectorAll(".dismount-chk:checked")].map(c => Number(c.dataset.tid));
+        const errBox = document.getElementById("dismountErrorBox");
+        errBox.classList.add("hidden");
+        errBox.innerHTML = "";
+        f.querySelectorAll(".groove-input").forEach(el => el.classList.remove("input-invalid"));
+
+        if (!checked.length) return showToast("Selecciona al menos una llanta", true);
+        for (const tid of checked) if (!f[`dest_${tid}`].value) return showToast("Elige el Destino en cada fila marcada", true);
+
+        const allErrors = [];
+        let firstBadEl = null;
+        checked.forEach(tid => {
+          const t = state.tires.find(x => x.id === tid);
+          const fields = [f[`pi_${tid}`], f[`pc_${tid}`], f[`pce_${tid}`], f[`pe_${tid}`]];
+          const entered = fields.map(el => (el.value === "" ? NaN : Number(el.value)));
+          const maxVals = [
+            Math.min(t.pInt, t.origDepth),
+            Math.min(t.pCen, t.origDepth),
+            Math.min(t.pCenExt, t.origDepth),
+            Math.min(t.pExt, t.origDepth)
+          ];
+          const { errors, badIndices } = validateGrooveInputs(t.code, t.pos, entered, maxVals, [0, 0, 0, 0], "la última medición registrada");
+          if (errors.length) {
+            allErrors.push(...errors);
+            badIndices.forEach(idx => {
+              fields[idx].classList.add("input-invalid");
+              if (!firstBadEl) firstBadEl = fields[idx];
+            });
+          }
+        });
+
+        if (allErrors.length) {
+          errBox.innerHTML = `<strong>No se permite registrar mediciones mayores a las ya registradas (la inspección mide desgaste):</strong><ul class="list-disc pl-5 mt-1">${allErrors.map(e => `<li>${e}</li>`).join("")}</ul>`;
+          errBox.classList.remove("hidden");
+          if (firstBadEl) firstBadEl.focus();
+          return showToast("Hay profundidades mayores a las registradas", true);
+        }
+
+        const date = f.date.value, time = f.time.value, odo = Number(f.odometerKm.value);
+        checked.forEach(tid => {
+          const t = state.tires.find(x => x.id === tid), dest = f[`dest_${tid}`].value;
+          const pInt = Number(f[`pi_${tid}`].value), pCen = Number(f[`pc_${tid}`].value), pCenExt = Number(f[`pce_${tid}`].value), pExt = Number(f[`pe_${tid}`].value), psi = Number(f[`psi_${tid}`].value);
+          const kmEnVeh = Math.max(0, odo - (t.mountKm || 0)), oldPos = t.pos;
+          state.inspections.unshift({
+            id: Date.now() + tid, date, time, tireId: t.id, tireCode: t.code, tireName: `${t.brand} ${t.model} ${t.size}`,
+            vida: t.vida, vehicleId: v.id, pos: oldPos, odometerKm: odo, kmRecorrido: kmEnVeh + (t.kmTotalPrior || 0), origDepth: t.origDepth, costLlanta: t.cost,
+            pInt, pCen, pCenExt, pExt, psi, tipo: "Inspección de desmontaje", estado: `Desmontada → ${dest}`,
+            obsProf: f[`obsp_${tid}`].value.trim() || `Desmontaje hacia ${dest}`, obsPsi: f[`obspri_${tid}`].value.trim(), createdBy: "Carlos Ramírez", createdAt: `${date} ${time}`
+          });
+          t.pInt = pInt; t.pCen = pCen; t.pCenExt = pCenExt; t.pExt = pExt; t.psi = psi;
+          t.kmTotalPrior = (t.kmTotalPrior || 0) + kmEnVeh; t.lastDepthDate = `${date} ${time}`; t.lastDepthKm = odo;
+          t.status = dest; t.vehicleId = null; t.pos = null;
+        });
+        if (odo > v.odometerKm) v.odometerKm = odo;
+        saveState(); renderAll();
+        showToast(`${checked.length} llanta(s) desmontada(s)`);
+      };
+    }
+
+    function renderTabInspect(v) {
+      const spec = AXLE_SPECS[v.axleConfig];
+      const mounted = state.tires.filter(t => t.status === "Montada" && t.vehicleId === v.id).sort((a, b) => a.pos - b.pos);
+      document.getElementById("tabContent").innerHTML = `
+        <form id="createInspForm" class="space-y-4" novalidate>
+          <div class="flex flex-wrap items-end gap-4 text-xs">
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*Fecha Inspección</label><input name="date" type="date" value="${TODAY}" class="input-cf w-auto" required /></div>
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*Hora</label><input name="time" type="time" value="${NOW_TIME}" class="input-cf w-auto" required /></div>
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*Medición (km)</label><input name="odometerKm" type="number" step="0.1" value="${v.odometerKm}" class="input-cf w-36 font-mono" required /></div>
+            <div class="ml-auto"><button type="submit" class="btn-green">💾 Guardar Inspección</button></div>
+          </div>
+          <div class="info-banner"><strong>Regla de desgaste:</strong> La inspección mide el desgaste del labrado; solo se permiten valores <strong>iguales o menores</strong> a la última medición registrada por surco. Además, el sistema sugerirá automáticamente rotar o alinear un eje si detecta desgaste irregular.</div>
+          <div id="inspectErrorBox" class="error-banner hidden"></div>
+          <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+            <table class="cf-table">
+              <thead><tr>
+                <th>Código</th><th>Llanta</th><th class="text-center">Eje</th><th class="text-center">Pos.</th>
+                <th class="text-center">P. Int</th><th class="text-center">P. Cen</th><th class="text-center">P. C.Ext</th><th class="text-center">P. Ext</th><th class="text-center">Presión</th><th>Obs. Prof.</th><th>Obs. Presión</th><th>Estado</th>
+              </tr></thead>
+              <tbody>
+                ${mounted.map(t => `
+                  <tr>
+                    <td class="font-mono font-bold">${t.code}</td>
+                    <td>${t.brand} ${t.model} ${t.size}</td>
+                    <td class="text-center">${spec.posToAxle[t.pos] || "Rep."}</td>
+                    <td class="text-center font-bold">${t.pos}</td>
+                    <td class="text-center"><input name="pi_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pInt, t.origDepth)}" data-max="${Math.min(t.pInt, t.origDepth)}" value="${t.pInt}" class="input-num groove-input" required /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pInt, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="pc_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pCen, t.origDepth)}" data-max="${Math.min(t.pCen, t.origDepth)}" value="${t.pCen}" class="input-num groove-input" required /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pCen, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="pce_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pCenExt, t.origDepth)}" data-max="${Math.min(t.pCenExt, t.origDepth)}" value="${t.pCenExt}" class="input-num groove-input" required /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pCenExt, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="pe_${t.id}" type="number" step="0.1" min="0" max="${Math.min(t.pExt, t.origDepth)}" data-max="${Math.min(t.pExt, t.origDepth)}" value="${t.pExt}" class="input-num groove-input" required /><div class="text-xs font-mono text-[var(--muted-foreground)]">≤ ${Math.min(t.pExt, t.origDepth)}</div></td>
+                    <td class="text-center"><input name="psi_${t.id}" type="number" min="0" max="150" value="${t.psi}" class="input-num" required /></td>
+                    <td><input name="obsp_${t.id}" type="text" placeholder="Observación..." class="input-cf py-1 min-w-[120px]" /></td>
+                    <td><input name="obspri_${t.id}" type="text" placeholder="Presión..." class="input-cf py-1 min-w-[100px]" /></td>
+                    <td><select name="est_${t.id}" class="input-cf py-1 text-xs min-w-[115px]"><option>Normal</option><option>Desgaste hombro exterior</option><option>Desgaste hombro interior</option><option>Desgaste central</option><option>Baja presión</option><option>Labrado crítico</option></select></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </form>
+      `;
+      document.querySelectorAll("#createInspForm .groove-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const val = Number(inp.value), mx = Number(inp.dataset.max);
+          if (inp.value === "" || !Number.isFinite(val) || val < 0 || val > mx + 1e-6) inp.classList.add("input-invalid");
+          else inp.classList.remove("input-invalid");
+        });
+      });
+
+      document.getElementById("createInspForm").onsubmit = (ev) => {
+        ev.preventDefault();
+        const f = ev.target, date = f.date.value, time = f.time.value, odo = Number(f.odometerKm.value);
+        const errBox = document.getElementById("inspectErrorBox");
+        errBox.classList.add("hidden");
+        errBox.innerHTML = "";
+        f.querySelectorAll(".groove-input").forEach(el => el.classList.remove("input-invalid"));
+
+        const allErrors = [];
+        let firstBadEl = null;
+        mounted.forEach(t => {
+          const fields = [f[`pi_${t.id}`], f[`pc_${t.id}`], f[`pce_${t.id}`], f[`pe_${t.id}`]];
+          const entered = fields.map(el => (el.value === "" ? NaN : Number(el.value)));
+          const maxVals = [
+            Math.min(t.pInt, t.origDepth),
+            Math.min(t.pCen, t.origDepth),
+            Math.min(t.pCenExt, t.origDepth),
+            Math.min(t.pExt, t.origDepth)
+          ];
+          const { errors, badIndices } = validateGrooveInputs(t.code, t.pos, entered, maxVals, [0, 0, 0, 0], "la última medición registrada");
+          if (errors.length) {
+            allErrors.push(...errors);
+            badIndices.forEach(idx => {
+              fields[idx].classList.add("input-invalid");
+              if (!firstBadEl) firstBadEl = fields[idx];
+            });
+          }
+        });
+
+        if (allErrors.length) {
+          errBox.innerHTML = `<strong>No se puede guardar la inspección:</strong><ul class="list-disc pl-5 mt-1">${allErrors.map(e => `<li>${e}</li>`).join("")}</ul>`;
+          errBox.classList.remove("hidden");
+          if (firstBadEl) firstBadEl.focus();
+          return showToast("La profundidad no puede superar la ya registrada", true);
+        }
+
+        mounted.forEach((t, idx) => {
+          const pInt = Number(f[`pi_${t.id}`].value), pCen = Number(f[`pc_${t.id}`].value), pCenExt = Number(f[`pce_${t.id}`].value), pExt = Number(f[`pe_${t.id}`].value), psi = Number(f[`psi_${t.id}`].value);
+          t.pInt = pInt; t.pCen = pCen; t.pCenExt = pCenExt; t.pExt = pExt; t.psi = psi;
+          t.lastDepthDate = `${date} ${time}`; t.lastDepthKm = odo;
+          state.inspections.unshift({
+            id: Date.now() + idx, date, time, tireId: t.id, tireCode: t.code, tireName: `${t.brand} ${t.model} ${t.size}`,
+            vida: t.vida, vehicleId: v.id, pos: t.pos, odometerKm: odo, kmRecorrido: Math.max(0, odo - (t.mountKm || 0)) + (t.kmTotalPrior || 0),
+            origDepth: t.origDepth, costLlanta: t.cost, pInt, pCen, pCenExt, pExt, psi, tipo: "Inspección periódica",
+            estado: f[`est_${t.id}`].value, obsProf: f[`obsp_${t.id}`].value.trim(), obsPsi: f[`obspri_${t.id}`].value.trim(), createdBy: "Carlos Ramírez", createdAt: `${date} ${time}`
+          });
+        });
+        if (odo > v.odometerKm) v.odometerKm = odo;
+        saveState(); ui.activeTab = "mounted"; renderAll();
+        showToast(`Inspección guardada (${mounted.length} llantas)`);
+      };
+    }
+
+    function renderTabModify(v) {
+      const flt = ui.modifyFilters;
+      const list = state.inspections.filter(ins =>
+        ins.vehicleId === v.id &&
+        (!flt.from || ins.date >= flt.from) &&
+        (!flt.to || ins.date <= flt.to) &&
+        (!flt.code || ins.tireCode.toLowerCase().includes(flt.code.toLowerCase())) &&
+        (flt.type === "Todas" || ins.tipo === flt.type)
+      ).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      document.getElementById("tabContent").innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
+            <div><label class="text-[var(--muted-foreground)] font-semibold">*Desde</label><input id="fltFrom" type="date" value="${flt.from}" class="input-cf mt-1" /></div>
+            <div><label class="text-[var(--muted-foreground)] font-semibold">*Hasta</label><input id="fltTo" type="date" value="${flt.to}" class="input-cf mt-1" /></div>
+            <div><label class="text-[var(--muted-foreground)] font-semibold">Código Llanta</label><input id="fltCode" type="text" value="${flt.code}" placeholder="Ej. 7315095" class="input-cf mt-1" /></div>
+            <div><label class="text-[var(--muted-foreground)] font-semibold">Tipo</label><select id="fltType" class="input-cf mt-1">${["Todas","Inspección periódica","Inspección de montaje","Inspección de desmontaje"].map(t => `<option ${flt.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+            <div><button id="runConsultBtn" class="btn-green w-full justify-center">🔍 Consultar (${list.length})</button></div>
+          </div>
+
+          <div class="flex items-center gap-1 border-b border-[var(--border)] overflow-x-auto">
+            ${[["profundidades","Profundidades"],["presiones","Presiones"],["consolidado","Consolidado"]].map(([k, lbl]) => `<button data-msub="${k}" class="sub-tab ${ui.modifySubTab === k ? "active" : ""}">${lbl}</button>`).join("")}
+          </div>
+
+          <div class="info-banner"><strong>CPkm Proporcional:</strong> Costo milímetros / km recorridos &nbsp;|&nbsp; <strong>CPkm Real:</strong> Costo Llanta / total km recorrido. Haz clic en <strong>✏️</strong> para editar cualquier inspección.</div>
+
+          <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+            <table class="cf-table">
+              <thead><tr>
+                <th>Acc.</th><th>Fecha</th><th>Código</th><th>Llanta</th><th>Vida</th><th class="text-right">Medición</th><th class="text-center">Pos.</th>
+                ${ui.modifySubTab !== "presiones" ? `<th class="text-right">Int</th><th class="text-right">Cen</th><th class="text-right">C.Ext</th><th class="text-right">Ext</th><th class="text-center">Mín.</th><th class="text-right">Gast.</th><th class="text-right">%Desg</th><th class="text-right">Costo mm</th><th class="text-right">km/mm</th><th class="text-right">CPkm Prop</th><th class="text-right">CPkm Real</th>`
+                : `<th class="text-right">PSI</th><th class="text-right">Obj.</th><th>Estado PSI</th><th>Obs. Presión</th>`}
+                <th>Tipo</th><th>Observación</th>
+              </tr></thead>
+              <tbody>
+                ${list.length ? list.map(ins => {
+                  const m = inspMetrics(ins), dCls = m.profMin < state.config.minRetireMm ? "badge-error" : m.profMin <= state.config.warnMm ? "badge-warning" : "badge-success";
+                  const psiOk = ins.psi >= v.targetPsi - 10;
+                  return `<tr>
+                    <td class="whitespace-nowrap"><button class="btn-secondary py-0.5 px-1.5 text-xs" data-edit-ins="${ins.id}">✏️</button> <button class="btn-danger py-0.5 px-1.5 text-xs" data-del-ins="${ins.id}">✕</button></td>
+                    <td class="font-mono">${ins.date} ${ins.time}</td>
+                    <td class="font-mono font-bold">${ins.tireCode}</td>
+                    <td>${ins.tireName}</td>
+                    <td><span class="badge badge-neutral">${ins.vida}</span></td>
+                    <td class="font-mono text-right">${fmtNum(ins.odometerKm, 1)}</td>
+                    <td class="text-center font-bold">${ins.pos}</td>
+                    ${ui.modifySubTab !== "presiones" ? `
+                      <td class="font-mono text-right">${ins.pInt}</td><td class="font-mono text-right">${ins.pCen}</td><td class="font-mono text-right">${ins.pCenExt}</td><td class="font-mono text-right">${ins.pExt}</td>
+                      <td class="text-center"><span class="badge ${dCls} font-mono">${m.profMin}</span></td>
+                      <td class="font-mono text-right">${fmtNum(m.mmGastados, 1)}</td><td class="font-mono text-right">${fmtNum(m.pctDesgaste, 1)}%</td>
+                      <td class="font-mono text-right">${fmtCOP(m.costoMm, 0)}</td><td class="font-mono text-right">${fmtNum(m.kmMm, 1)}</td>
+                      <td class="font-mono text-right font-semibold text-[var(--primary)]">${fmtCOP(m.cpkmProp, 2)}</td>
+                      <td class="font-mono text-right font-semibold">${fmtCOP(m.cpkmReal, 2)}</td>
+                    ` : `
+                      <td class="font-mono text-right font-bold">${ins.psi}</td><td class="font-mono text-right">${v.targetPsi}</td>
+                      <td><span class="badge ${psiOk ? "badge-success" : "badge-error"}">${psiOk ? "Óptima" : "Baja"}</span></td><td>${ins.obsPsi || "—"}</td>
+                    `}
+                    <td><span class="badge badge-primary">${ins.tipo}</span></td>
+                    <td class="max-w-[180px] truncate">${ins.obsProf || "—"}</td>
+                  </tr>`;
+                }).join("") : `<tr><td colspan="20" class="text-center py-5 text-[var(--muted-foreground)]">Sin inspecciones en este filtro.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById("runConsultBtn").onclick = () => { ui.modifyFilters = { from: document.getElementById("fltFrom").value, to: document.getElementById("fltTo").value, code: document.getElementById("fltCode").value.trim(), type: document.getElementById("fltType").value }; renderTabModify(v); };
+      document.querySelectorAll("[data-msub]").forEach(b => b.onclick = () => { ui.modifySubTab = b.dataset.msub; renderTabModify(v); });
+      document.querySelectorAll("[data-edit-ins]").forEach(b => b.onclick = () => openEditInspectionModal(Number(b.dataset.editIns)));
+      document.querySelectorAll("[data-del-ins]").forEach(b => b.onclick = () => {
+        const idx = state.inspections.findIndex(x => x.id === Number(b.dataset.delIns));
+        if (idx === -1) return;
+        const removed = state.inspections.splice(idx, 1)[0];
+        syncTireFromLatestInspection(removed.tireId); saveState(); renderAll(); showToast("Inspección eliminada");
+      });
+    }
+
+    function syncTireFromLatestInspection(tireId) {
+      const t = state.tires.find(x => x.id === tireId);
+      if (!t) return;
+      const latest = state.inspections.filter(i => i.tireId === tireId).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)[0];
+      if (latest) { t.pInt = latest.pInt; t.pCen = latest.pCen; t.pCenExt = latest.pCenExt; t.pExt = latest.pExt; t.psi = latest.psi; t.lastDepthDate = `${latest.date} ${latest.time}`; t.lastDepthKm = latest.odometerKm; }
+    }
+
+    function openEditInspectionModal(inspId) {
+      const ins = state.inspections.find(i => i.id === inspId);
+      if (!ins) return;
+      const sameLife = state.inspections
+        .filter(i => i.tireId === ins.tireId && i.vida === ins.vida)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "") || a.id - b.id);
+      const posIdx = sameLife.findIndex(i => i.id === ins.id);
+      const prev = posIdx > 0 ? sameLife[posIdx - 1] : null;
+      const next = posIdx >= 0 && posIdx < sameLife.length - 1 ? sameLife[posIdx + 1] : null;
+
+      const maxVals = prev
+        ? [Math.min(prev.pInt, ins.origDepth), Math.min(prev.pCen, ins.origDepth), Math.min(prev.pCenExt, ins.origDepth), Math.min(prev.pExt, ins.origDepth)]
+        : [ins.origDepth, ins.origDepth, ins.origDepth, ins.origDepth];
+      const minVals = next
+        ? [next.pInt, next.pCen, next.pCenExt, next.pExt]
+        : [0, 0, 0, 0];
+
+      openModal(`Modificar Inspección — ${ins.tireCode} (Pos. ${ins.pos})`, `
+        <form id="editInspModalForm" class="space-y-3 text-xs" novalidate>
+          <div id="editInspErrorBox" class="error-banner hidden"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div><label class="text-[var(--muted-foreground)]">Prof. Interior</label><input name="pInt" type="number" step="0.1" min="${minVals[0]}" max="${maxVals[0]}" value="${ins.pInt}" class="input-cf mt-1 font-mono edit-groove" required /><div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${minVals[0]}–${maxVals[0]} mm</div></div>
+            <div><label class="text-[var(--muted-foreground)]">Prof. Centro</label><input name="pCen" type="number" step="0.1" min="${minVals[1]}" max="${maxVals[1]}" value="${ins.pCen}" class="input-cf mt-1 font-mono edit-groove" required /><div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${minVals[1]}–${maxVals[1]} mm</div></div>
+            <div><label class="text-[var(--muted-foreground)]">Prof. Cen. Ext.</label><input name="pCenExt" type="number" step="0.1" min="${minVals[2]}" max="${maxVals[2]}" value="${ins.pCenExt}" class="input-cf mt-1 font-mono edit-groove" required /><div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${minVals[2]}–${maxVals[2]} mm</div></div>
+            <div><label class="text-[var(--muted-foreground)]">Prof. Exterior</label><input name="pExt" type="number" step="0.1" min="${minVals[3]}" max="${maxVals[3]}" value="${ins.pExt}" class="input-cf mt-1 font-mono edit-groove" required /><div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${minVals[3]}–${maxVals[3]} mm</div></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div><label class="text-[var(--muted-foreground)]">Presión (PSI)</label><input name="psi" type="number" min="0" max="150" value="${ins.psi}" class="input-cf mt-1 font-mono" required /></div>
+            <div><label class="text-[var(--muted-foreground)]">Fecha</label><input name="date" type="date" value="${ins.date}" class="input-cf mt-1" required /></div>
+            <div><label class="text-[var(--muted-foreground)]">Odómetro (km)</label><input name="odo" type="number" step="0.1" value="${ins.odometerKm}" class="input-cf mt-1 font-mono" required /></div>
+          </div>
+          <div><label class="text-[var(--muted-foreground)]">Obs. Profundidades</label><input name="obsProf" value="${ins.obsProf || ""}" class="input-cf mt-1" /></div>
+          <div><label class="text-[var(--muted-foreground)]">Obs. Presión</label><input name="obsPsi" value="${ins.obsPsi || ""}" class="input-cf mt-1" /></div>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="btn-secondary">Cancelar</button><button type="submit" class="btn-green">Guardar Cambios</button></div>
+        </form>
+      `);
+      document.getElementById("editInspModalForm").onsubmit = (ev) => {
+        ev.preventDefault(); const f = ev.target;
+        const errBox = document.getElementById("editInspErrorBox");
+        errBox.classList.add("hidden"); errBox.innerHTML = "";
+        f.querySelectorAll(".edit-groove").forEach(el => el.classList.remove("input-invalid"));
+
+        const fields = [f.pInt, f.pCen, f.pCenExt, f.pExt];
+        const entered = fields.map(el => (el.value === "" ? NaN : Number(el.value)));
+        const candidate = { ...ins, date: f.date.value, pInt: entered[0], pCen: entered[1], pCenExt: entered[2], pExt: entered[3] };
+
+        const { errors: baseErr, badIndices: baseBad } = validateGrooveInputs(
+          ins.tireCode, ins.pos, entered, [ins.origDepth, ins.origDepth, ins.origDepth, ins.origDepth], [0, 0, 0, 0], "la profundidad original"
+        );
+        const reordered = sameLife.map(i => (i.id === ins.id ? candidate : i))
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "") || a.id - b.id);
+        const candIdx = reordered.findIndex(i => i.id === ins.id);
+        const cPrev = candIdx > 0 ? reordered[candIdx - 1] : null;
+        const cNext = candIdx >= 0 && candIdx < reordered.length - 1 ? reordered[candIdx + 1] : null;
+        const cMax = cPrev
+          ? [Math.min(cPrev.pInt, ins.origDepth), Math.min(cPrev.pCen, ins.origDepth), Math.min(cPrev.pCenExt, ins.origDepth), Math.min(cPrev.pExt, ins.origDepth)]
+          : [ins.origDepth, ins.origDepth, ins.origDepth, ins.origDepth];
+        const cMin = cNext ? [cNext.pInt, cNext.pCen, cNext.pCenExt, cNext.pExt] : [0, 0, 0, 0];
+
+        const { errors: ordErr, badIndices: ordBad } = validateGrooveInputs(
+          ins.tireCode, ins.pos, entered, cMax, cMin, "la medición anterior registrada"
+        );
+        const allErr = [...new Set([...baseErr, ...ordErr])];
+        const allBad = [...new Set([...baseBad, ...ordBad])];
+        if (allErr.length) {
+          allBad.forEach(idx => fields[idx].classList.add("input-invalid"));
+          errBox.innerHTML = `<strong>No se puede guardar la modificación:</strong><ul class="list-disc pl-5 mt-1">${allErr.map(e => `<li>${e}</li>`).join("")}</ul>`;
+          errBox.classList.remove("hidden");
+          return showToast("Medición inconsistente con el historial de desgaste", true);
+        }
+
+        ins.pInt = entered[0]; ins.pCen = entered[1]; ins.pCenExt = entered[2]; ins.pExt = entered[3];
+        ins.psi = Number(f.psi.value); ins.date = f.date.value; ins.odometerKm = Number(f.odo.value); ins.obsProf = f.obsProf.value.trim(); ins.obsPsi = f.obsPsi.value.trim();
+        syncTireFromLatestInspection(ins.tireId); saveState(); closeModal(); renderAll(); showToast(`Inspección de ${ins.tireCode} actualizada`);
+      };
+    }
+
+    function initRotationStaging(v) {
+      const map = {};
+      AXLE_SPECS[v.axleConfig].positions.forEach(p => { const t = getTireAt(v.id, p); map[p] = t ? t.id : null; });
+      ui.rotationStaging = { vehicleId: v.id, map, holding: [], pickedSource: null, showCost: false };
+    }
+
+    function renderTabRotate(v) {
+      if (!ui.rotationStaging || ui.rotationStaging.vehicleId !== v.id) initRotationStaging(v);
+      const st = ui.rotationStaging, spec = AXLE_SPECS[v.axleConfig], changes = [];
+      spec.positions.forEach(p => {
+        const origT = getTireAt(v.id, p), origId = origT ? origT.id : null;
+        if (st.map[p] !== origId && st.map[p]) { const mt = state.tires.find(t => t.id === st.map[p]); changes.push(`${mt.code}: P${mt.pos}→P${p}`); }
+      });
+
+      document.getElementById("tabContent").innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-end gap-4 text-xs">
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*Medición (km)</label><input id="rotOdo" type="number" step="0.1" value="${v.odometerKm}" class="input-cf w-36 font-mono" /></div>
+            <div><label class="font-semibold text-[var(--muted-foreground)] block mb-1">*Fecha Rotación</label><div class="flex gap-1.5"><input id="rotDate" type="date" value="${TODAY}" class="input-cf w-auto" /><input id="rotTime" type="time" value="${NOW_TIME}" class="input-cf w-auto" /></div></div>
+            <div><button id="toggleRotCostBtn" class="text-[var(--link)] underline bg-transparent border-0 cursor-pointer pb-1.5">${st.showCost ? "− Ocultar costo" : "+ Especificar costo"}</button>${st.showCost ? `<input id="rotCost" type="number" value="95000" class="input-cf w-28 font-mono mt-1" />` : ""}</div>
+            <div class="ml-auto flex gap-2"><button id="resetRotBtn" class="btn-secondary">↺ Deshacer</button><button id="saveRotBtn" class="btn-green" ${changes.length === 0 || st.holding.length > 0 ? "disabled" : ""}>✓ Guardar Rotación (${changes.length})</button></div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            <div class="xl:col-span-6 bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 flex flex-col items-center space-y-2">
+              <div class="text-xs font-semibold">${st.pickedSource ? `<span class="badge badge-success">Seleccionada — Haz clic en la posición destino</span>` : "Haz clic en una llanta para intercambiarla o moverla"}</div>
+              ${renderVehicleDiagramSVG(v, { selectedPos: st.pickedSource?.from === "pos" ? st.pickedSource.pos : null, customMap: st.map, showCodesUnder: true })}
+            </div>
+            <div class="xl:col-span-6 space-y-4">
+              <div class="bg-[var(--content)] border-2 border-dashed ${st.pickedSource?.from === "pos" ? "border-[var(--success)]" : "border-[var(--border)]"} rounded-xl p-4 min-h-[190px] flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                  <span class="font-bold tracking-widest text-xs text-[var(--muted-foreground)] uppercase">Zona de ROTACIÓN (Temporal)</span>
+                  ${st.pickedSource?.from === "pos" ? `<button id="moveToHoldingBtn" class="btn-green py-1 px-2.5">→ Retirar Pos. ${st.pickedSource.pos}</button>` : ""}
+                </div>
+                <div class="py-3 flex flex-wrap gap-2">
+                  ${st.holding.length ? st.holding.map(tid => {
+                    const t = state.tires.find(x => x.id === tid);
+                    return `<button data-pick-holding="${tid}" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-left text-xs cursor-pointer"><div class="font-mono font-bold">${t.code}</div><div class="text-[var(--muted-foreground)]">${t.brand}</div></button>`;
+                  }).join("") : `<div class="text-xs text-[var(--muted-foreground)]">Vacía. Úsala como puente para rotaciones de 3 o más llantas.</div>`}
+                </div>
+                ${changes.length ? `<div class="border-t border-[var(--border)] pt-2 text-xs flex flex-wrap gap-1.5">${changes.map(c => `<span class="badge badge-primary font-mono">${c}</span>`).join("")}</div>` : ""}
+              </div>
+              <div class="border border-[var(--border)] rounded-xl overflow-hidden text-xs">
+                <div class="bg-[var(--content)] px-3 py-2 font-bold border-b border-[var(--border)]">Historial de Rotaciones</div>
+                <div class="divide-y divide-[var(--border)]">
+                  ${state.rotations.filter(r => r.vehicleId === v.id).map(r => `<div class="p-2.5 flex justify-between"><div><div class="font-mono font-semibold">${r.summary}</div><div class="text-[var(--muted-foreground)]">${r.date} · ${fmtNum(r.odometerKm, 0)} km</div></div><span class="font-mono">${fmtCOP(r.cost, 0)}</span></div>`).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("toggleRotCostBtn").onclick = () => { st.showCost = !st.showCost; renderTabRotate(v); };
+      document.getElementById("resetRotBtn").onclick = () => { initRotationStaging(v); renderTabRotate(v); };
+      const holdBtn = document.getElementById("moveToHoldingBtn");
+      if (holdBtn) holdBtn.onclick = () => { const tid = st.map[st.pickedSource.pos]; if (tid) { st.holding.push(tid); st.map[st.pickedSource.pos] = null; st.pickedSource = null; renderTabRotate(v); } };
+      document.querySelectorAll("[data-pick-holding]").forEach(btn => btn.onclick = () => { st.pickedSource = { from: "holding", tireId: Number(btn.dataset.pickHolding) }; renderTabRotate(v); });
+      document.querySelectorAll("[data-svg-pos]").forEach(el => el.onclick = () => {
+        const pos = Number(el.dataset.svgPos), tidAtPos = st.map[pos];
+        if (!st.pickedSource) { if (!tidAtPos) return showToast("Posición vacía"); st.pickedSource = { from: "pos", pos, tireId: tidAtPos }; renderTabRotate(v); return; }
+        if (st.pickedSource.from === "pos") {
+          const src = st.pickedSource.pos; if (src === pos) { st.pickedSource = null; renderTabRotate(v); return; }
+          const tmp = st.map[pos]; st.map[pos] = st.map[src]; st.map[src] = tmp; st.pickedSource = null; renderTabRotate(v);
+        } else {
+          const hTid = st.pickedSource.tireId; st.holding = st.holding.filter(x => x !== hTid);
+          if (tidAtPos) st.holding.push(tidAtPos); st.map[pos] = hTid; st.pickedSource = null; renderTabRotate(v);
+        }
+      });
+      document.getElementById("saveRotBtn").onclick = () => {
+        const odo = Number(document.getElementById("rotOdo").value) || v.odometerKm;
+        const date = document.getElementById("rotDate").value || TODAY, time = document.getElementById("rotTime").value || NOW_TIME;
+        const cost = st.showCost ? Number(document.getElementById("rotCost").value || 0) : 0;
+        Object.entries(st.map).forEach(([p, tid]) => { if (tid) state.tires.find(x => x.id === tid).pos = Number(p); });
+        state.rotations.unshift({ id: Date.now(), date, time, vehicleId: v.id, odometerKm: odo, cost, summary: changes.join(" | "), notes: "Rotación en vehículo" });
+        initRotationStaging(v); saveState(); renderAll(); showToast("Rotación aplicada correctamente");
+      };
+    }
+
+    function renderTabAlign(v) {
+      const aligns = state.alignments.filter(a => a.vehicleId === v.id);
+      const suggestions = computeAxleSuggestions(v).filter(s => s.type === "Alinear");
+      document.getElementById("tabContent").innerHTML = `
+        <div class="space-y-4">
+          ${suggestions.length ? `<div class="info-banner">${suggestions.map(s => `<div>• ${s.msg}</div>`).join("")}</div>` : ""}
+          <form id="alignForm" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+            <div class="font-bold text-sm">Registrar Alineación / Balanceo</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div><label class="text-[var(--muted-foreground)] font-semibold">*Fecha</label><input name="date" type="date" value="${TODAY}" class="input-cf mt-1" required /></div>
+              <div><label class="text-[var(--muted-foreground)] font-semibold">*Odómetro</label><input name="odo" type="number" step="0.1" value="${v.odometerKm}" class="input-cf mt-1 font-mono" required /></div>
+              <div class="sm:col-span-2"><label class="text-[var(--muted-foreground)] font-semibold">*Ejes</label><select name="scope" class="input-cf mt-1"><option>Eje 1 (Direccional)</option><option>${v.axleConfig === "6x4" ? "Eje 1 + Ejes 2 y 3 (Tándem)" : "Eje 1 + Eje 2 (Tracción)"}</option><option>Balanceo Dinámico</option></select></div>
+              <div><label class="text-[var(--muted-foreground)]">Toe Antes</label><input name="toeB" value="+3.8 mm" class="input-cf mt-1 font-mono" /></div>
+              <div><label class="text-[var(--muted-foreground)]">Toe Después</label><input name="toeA" value="+0.6 mm" class="input-cf mt-1 font-mono" /></div>
+              <div><label class="text-[var(--muted-foreground)]">Camber Antes</label><input name="camB" value="-1.2°" class="input-cf mt-1 font-mono" /></div>
+              <div><label class="text-[var(--muted-foreground)]">Camber Después</label><input name="camA" value="-0.1°" class="input-cf mt-1 font-mono" /></div>
+              <div><label class="text-[var(--muted-foreground)]">Serviteca</label><input name="workshop" value="Serviteca Pesados Calle 13" class="input-cf mt-1" required /></div>
+              <div><label class="text-[var(--muted-foreground)]">Costo (COP)</label><input name="cost" type="number" value="280000" class="input-cf mt-1 font-mono" required /></div>
+              <div class="flex items-end pb-1"><label class="flex items-center gap-2"><input name="balanced" type="checkbox" checked class="accent-[var(--success)]" /> Incluye Balanceo</label></div>
+              <div class="flex items-end"><button type="submit" class="btn-green w-full justify-center">🎯 Guardar</button></div>
+            </div>
+          </form>
+          <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+            <table class="cf-table">
+              <thead><tr><th>Fecha</th><th class="text-right">Odóm.</th><th>Ejes</th><th>Toe</th><th>Camber</th><th>Bal.</th><th>Taller</th><th class="text-right">Costo</th></tr></thead>
+              <tbody>${aligns.map(a => `<tr><td class="font-mono">${a.date}</td><td class="font-mono text-right">${fmtNum(a.odometerKm, 0)}</td><td class="font-semibold">${a.scope}</td><td class="font-mono">${a.toeBefore}→<strong class="text-[var(--success)]">${a.toeAfter}</strong></td><td class="font-mono">${a.camberBefore}→<strong class="text-[var(--success)]">${a.camberAfter}</strong></td><td><span class="badge ${a.balanced ? "badge-success" : "badge-neutral"}">${a.balanced ? "Sí" : "No"}</span></td><td>${a.workshop}</td><td class="font-mono text-right">${fmtCOP(a.cost, 0)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById("alignForm").onsubmit = (ev) => {
+        ev.preventDefault(); const f = ev.target;
+        state.alignments.unshift({ id: Date.now(), date: f.date.value, vehicleId: v.id, odometerKm: Number(f.odo.value), scope: f.scope.value, toeBefore: f.toeB.value, toeAfter: f.toeA.value, camberBefore: f.camB.value, camberAfter: f.camA.value, caster: "+3.2°", balanced: f.balanced.checked, workshop: f.workshop.value, cost: Number(f.cost.value), notes: "" });
+        saveState(); renderTabAlign(v); showToast("Alineación registrada");
+      };
+    }
+
+    function renderTabCharts(v) {
+      const scope = ui.kpiScope || "fleet";
+      const kpi = computeSemaforoCounts(scope === "vehicle" ? v.id : null);
+      const total = kpi.total;
+      const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1) : "0.0";
+      const container = document.getElementById("tabContent");
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-base">Semáforo de Llantas — KPI de Riesgo por Profundidad (mm)</div>
+                <p class="text-xs text-[var(--muted-foreground)]">Clasificación de labrado más bajo en 4 niveles · Estado en vivo (${total} llantas montadas)</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-kpi-scope="fleet" class="btn-secondary text-xs py-1 px-2.5 ${scope === "fleet" ? "!bg-[var(--success)] !text-white !border-transparent" : ""}">Toda la Flota</button>
+                <button data-kpi-scope="vehicle" class="btn-secondary text-xs py-1 px-2.5 ${scope === "vehicle" ? "!bg-[var(--success)] !text-white !border-transparent" : ""}">Solo ${v.plate}</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+              <div class="xl:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${SEMAFORO_RANGES.map(r => {
+                  const cnt = kpi.counts[r.order] || 0;
+                  const p = pct(cnt);
+                  return `
+                    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between" style="border-top: 4px solid ${r.color};">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs font-bold px-1.5 py-0.5 rounded" style="background:${r.color}; color:${r.textColor};">Orden ${r.order}</span>
+                        <span class="text-xs font-mono text-[var(--muted-foreground)]">${r.range} mm</span>
+                      </div>
+                      <div class="mt-2">
+                        <div class="text-2xl font-bold font-mono">${cnt}</div>
+                        <div class="text-xs font-semibold">${r.label} <span class="font-mono text-[var(--muted-foreground)]">(${p}%)</span></div>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden mt-2">
+                        <div class="h-full rounded-full" style="width:${p}%; background:${r.color};"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+                <table class="cf-table">
+                  <thead><tr><th class="text-center">Orden</th><th>Rango</th><th class="text-right">Cant.</th><th class="text-right">%</th></tr></thead>
+                  <tbody>
+                    ${SEMAFORO_RANGES.map(r => {
+                      const cnt = kpi.counts[r.order] || 0;
+                      return `<tr><td class="text-center font-bold font-mono">${r.order}</td><td class="font-bold" style="background:${r.color}; color:${r.textColor};">${r.full}</td><td class="text-right font-mono font-bold">${cnt}</td><td class="text-right font-mono">${pct(cnt)}%</td></tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-sm">Semáforo de llantas (Histórico 2024–2026 + Mes Actual en Vivo)</div>
+                <span class="text-xs text-[var(--muted-foreground)]">Columna <strong>dic*</strong> en vivo con las llantas montadas actuales</span>
+              </div>
+              <div class="w-full overflow-x-auto">
+                <canvas id="chartTireSemaforo" class="w-full min-w-[920px] h-[360px] block"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <div class="font-bold text-sm">Profundidad Más Baja vs. Original (mm)</div>
+              <canvas id="chartDepth" class="w-full h-64 block"></canvas>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <div class="font-bold text-sm">CPkm Proporcional vs. Real ($/km)</div>
+              <canvas id="chartCpkm" class="w-full h-64 block"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+      container.querySelectorAll("[data-kpi-scope]").forEach(b => b.onclick = () => { ui.kpiScope = b.dataset.kpiScope; renderTabCharts(v); });
+      requestAnimationFrame(() => drawTireCharts(v));
+    }
+
+    function drawTireCharts(v) {
+      drawSemaforoChart("chartTireSemaforo");
+      const st = getComputedStyle(document.documentElement);
+      const fg = st.getPropertyValue("--foreground").trim() || "#1e293b", muted = st.getPropertyValue("--muted-foreground").trim() || "#64748b", border = st.getPropertyValue("--border").trim() || "#cbd5e1";
+      const errC = st.getPropertyValue("--error").trim() || "#dc2626";
+      const c1 = st.getPropertyValue("--chart-1").trim() || "#0ea5e9", c4 = st.getPropertyValue("--chart-4").trim() || "#4f46e5";
+      const mounted = state.tires.filter(t => t.status === "Montada" && t.vehicleId === v.id).sort((a, b) => a.pos - b.pos);
+      if (!mounted.length) return;
+
+      const cv1 = document.getElementById("chartDepth");
+      if (cv1) {
+        const dpr = window.devicePixelRatio || 1, w = Math.max(cv1.getBoundingClientRect().width, 300), h = 256;
+        cv1.width = w * dpr; cv1.height = h * dpr; const ctx = cv1.getContext("2d"); ctx.scale(dpr, dpr);
+        const maxD = 24, padL = 24, padR = 12, padT = 20, padB = 28, usableH = h - padT - padB, step = (w - padL - padR) / mounted.length, bw = Math.min(26, step - 8);
+        ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+        const y3 = h - padB - (state.config.minRetireMm / maxD) * usableH;
+        ctx.strokeStyle = errC; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(padL, y3); ctx.lineTo(w - padR, y3); ctx.stroke(); ctx.setLineDash([]);
+        mounted.forEach((t, i) => {
+          const m = tireMetrics(t, v), cx = padL + step * i + step / 2, hO = (t.origDepth / maxD) * usableH, hM = (m.profMin / maxD) * usableH;
+          ctx.fillStyle = muted; ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.roundRect(cx - bw/2, h - padB - hO, bw, hO, [4,4,0,0]); ctx.fill(); ctx.globalAlpha = 1;
+          ctx.fillStyle = classifySemaforo(m.profMin).color;
+          ctx.beginPath(); ctx.roundRect(cx - bw/2, h - padB - hM, bw, Math.max(3, hM), [4,4,0,0]); ctx.fill();
+          ctx.fillStyle = fg; ctx.font = "700 12px monospace"; ctx.textAlign = "center"; ctx.fillText(m.profMin, cx, h - padB - hM - 4);
+          ctx.fillStyle = muted; ctx.font = "12px sans-serif"; ctx.fillText("P" + t.pos, cx, h - 8);
+        });
+      }
+      const cv2 = document.getElementById("chartCpkm");
+      if (cv2) {
+        const dpr = window.devicePixelRatio || 1, w = Math.max(cv2.getBoundingClientRect().width, 300), h = 256;
+        cv2.width = w * dpr; cv2.height = h * dpr; const ctx = cv2.getContext("2d"); ctx.scale(dpr, dpr);
+        const data = mounted.map(t => ({ pos: t.pos, ...tireMetrics(t, v) })), maxC = Math.max(...data.flatMap(d => [d.cpkmProp, d.cpkmReal]), 5) * 1.2;
+        const padL = 24, padR = 12, padT = 28, padB = 28, usableH = h - padT - padB, step = (w - padL - padR) / data.length, bw = Math.min(14, (step - 6) / 2);
+        ctx.font = "12px sans-serif"; ctx.fillStyle = c1; ctx.fillRect(padL, 6, 10, 10); ctx.fillStyle = muted; ctx.fillText("CPkm Prop.", padL + 14, 15);
+        ctx.fillStyle = c4; ctx.fillRect(padL + 95, 6, 10, 10); ctx.fillStyle = muted; ctx.fillText("CPkm Real", padL + 109, 15);
+        ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+        data.forEach((d, i) => {
+          const cx = padL + step * i + step / 2, h1 = (d.cpkmProp / maxC) * usableH, h2 = (d.cpkmReal / maxC) * usableH;
+          ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(cx - bw - 1, h - padB - h1, bw, Math.max(2, h1), [3,3,0,0]); ctx.fill();
+          ctx.fillStyle = c4; ctx.beginPath(); ctx.roundRect(cx + 1, h - padB - h2, bw, Math.max(2, h2), [3,3,0,0]); ctx.fill();
+          ctx.fillStyle = muted; ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("P" + d.pos, cx, h - 8);
+        });
+      }
+    }
+
+    // ---- SECCIÓN C: BODEGA DE LLANTAS ----
+    function renderSectionWarehouse() {
+      const pool = state.tires.filter(t => t.status !== "Montada");
+      document.getElementById("appMain").innerHTML = `
+        <div class="space-y-4 max-w-6xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h1 class="text-lg font-bold">Bodega y Pool de Llantas</h1><p class="text-xs text-[var(--muted-foreground)]">Stock disponible para montaje, llantas en reencauche, reparación o baja</p></div>
+            <button id="whNewBtn" class="btn-green">＋ Ingresar Llanta Nueva</button>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-x-auto">
+            <table class="cf-table">
+              <thead><tr><th>Código</th><th>Marca / Modelo</th><th>Medida</th><th>Vida</th><th class="text-right">Prof.</th><th class="text-right">Costo</th><th>Estado</th><th class="text-right">Acción</th></tr></thead>
+              <tbody>
+                ${pool.map(t => `
+                  <tr>
+                    <td class="font-mono font-bold">${t.code}</td>
+                    <td class="font-semibold">${t.brand} ${t.model}</td>
+                    <td class="font-mono">${t.size}</td>
+                    <td><span class="badge badge-neutral">${t.vida}</span></td>
+                    <td class="font-mono text-right">${fmtNum(t.origDepth, 1)} mm</td>
+                    <td class="font-mono text-right">${fmtCOP(t.cost, 0)}</td>
+                    <td><span class="badge ${t.status === "Bodega" ? "badge-success" : t.status === "Reencauche" ? "badge-primary" : "badge-warning"}">${t.status}</span></td>
+                    <td class="text-right">
+                      ${t.status === "Bodega" ? `<button class="btn-green py-1 px-2" data-go-mount="${t.code}">Montar →</button>` : ""}
+                      ${t.status === "Reencauche" ? `<button class="btn-secondary py-1 px-2" data-recv-ret="${t.id}">✓ Recibir Reencauchada</button>` : ""}
+                      ${t.status === "Reparación" ? `<button class="btn-secondary py-1 px-2" data-recv-rep="${t.id}">✓ Pasar a Bodega</button>` : ""}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById("whNewBtn").onclick = openNewTireModal;
+      document.querySelectorAll("[data-go-mount]").forEach(b => b.onclick = () => { ui.mountSearch = b.dataset.goMount; ui.section = "tires"; ui.activeTab = "mount"; renderAll(); });
+      document.querySelectorAll("[data-recv-ret]").forEach(b => b.onclick = () => {
+        const t = state.tires.find(x => x.id === Number(b.dataset.recvRet));
+        t.vida = t.vida === "VN" ? "R1" : "R" + (Number(t.vida.replace("R", "")) + 1);
+        t.origDepth = t.pInt = t.pCen = t.pCenExt = t.pExt = 18.0; t.psi = 105; t.cost = 750000; t.status = "Bodega";
+        saveState(); renderAll(); showToast(`${t.code} recibida como ${t.vida} en Bodega`);
+      });
+      document.querySelectorAll("[data-recv-rep]").forEach(b => b.onclick = () => {
+        const t = state.tires.find(x => x.id === Number(b.dataset.recvRep));
+        t.status = "Bodega"; saveState(); renderAll(); showToast(`${t.code} disponible en Bodega`);
+      });
+    }
+
+    // ---- SECCIÓN D: VEHÍCULOS ----
+    function renderSectionVehicles() {
+      document.getElementById("appMain").innerHTML = `
+        <div class="space-y-4 max-w-6xl mx-auto">
+          <div><h1 class="text-lg font-bold">Parque Automotor</h1><p class="text-xs text-[var(--muted-foreground)]">Selecciona cualquier vehículo para abrir su esquema de llantas</p></div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-x-auto">
+            <table class="cf-table">
+              <thead><tr><th>Placa</th><th>Marca / Línea</th><th>Tipo</th><th>Esquema</th><th class="text-right">Odómetro</th><th>Conductor</th><th>Estado</th><th class="text-right">Acción</th></tr></thead>
+              <tbody>
+                ${state.vehicles.map(v => {
+                  const cnt = state.tires.filter(t => t.status === "Montada" && t.vehicleId === v.id).length;
+                  const maxCnt = AXLE_SPECS[v.axleConfig].positions.length;
+                  return `<tr>
+                    <td class="font-mono font-bold text-[var(--link)]">${v.plate}</td>
+                    <td class="font-semibold">${v.brand} ${v.line}</td>
+                    <td>${v.type}</td>
+                    <td><span class="badge badge-neutral">${v.axleConfig} (${cnt}/${maxCnt})</span></td>
+                    <td class="font-mono text-right">${fmtNum(v.odometerKm, 1)} km</td>
+                    <td>${v.driver}</td>
+                    <td><span class="badge ${v.status === "Operativo" ? "badge-success" : "badge-warning"}">${v.status}</span></td>
+                    <td class="text-right"><button class="btn-green py-1 px-2.5" data-open-veh="${v.id}">🛞 Ver Llantas</button></td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.querySelectorAll("[data-open-veh]").forEach(b => b.onclick = () => { ui.vehicleId = Number(b.dataset.openVeh); ui.section = "tires"; ui.activeTab = "mounted"; renderAll(); });
+    }
+
+    // ---- SECCIÓN E: CONFIGURACIÓN DE LLANTAS (como image_2.png / image_3.png) ----
+    function renderSectionConfig() {
+      const cfg = state.config;
+      const titles = { generales: "Parámetros Generales de Llantas", dimensiones: "Catálogo de Dimensiones", marcas: "Marcas y Modelos", bandas: "Bandas de Reencauche", motivos: "Motivos de Fin de Vida" };
+      const listKeyMap = { dimensiones: "dimensions", marcas: "brands", bandas: "retreadBands", motivos: "endLifeReasons" };
+
+      document.getElementById("appMain").innerHTML = `
+        <div class="space-y-4 max-w-4xl mx-auto">
+          <div>
+            <h1 class="text-lg font-bold">Configurar parámetros de la Empresa y del Sistema</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">Sección activa: <strong>${titles[ui.configSub]}</strong></p>
+          </div>
+          <div class="info-banner">
+            Desde esta opción de configuración puedes establecer los umbrales de alertas de profundidad, sugerencias automáticas de alineación/rotación y los catálogos operativos de llantas.
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            ${ui.configSub === "generales" ? `
+              <form id="cfgGenForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div><label class="font-semibold text-[var(--muted-foreground)]">Profundidad mínima de retiro (mm)</label><input name="minRetireMm" type="number" step="0.5" value="${cfg.minRetireMm}" class="input-cf mt-1 font-mono" required /></div>
+                <div><label class="font-semibold text-[var(--muted-foreground)]">Umbral alerta preventiva (mm)</label><input name="warnMm" type="number" step="0.5" value="${cfg.warnMm}" class="input-cf mt-1 font-mono" required /></div>
+                <div><label class="font-semibold text-[var(--muted-foreground)]">Diferencia Int/Ext para sugerir Alineación (mm)</label><input name="alignThresholdMm" type="number" step="0.5" value="${cfg.alignThresholdMm}" class="input-cf mt-1 font-mono" required /></div>
+                <div><label class="font-semibold text-[var(--muted-foreground)]">Diferencia en eje para sugerir Rotación (mm)</label><input name="rotateThresholdMm" type="number" step="0.5" value="${cfg.rotateThresholdMm}" class="input-cf mt-1 font-mono" required /></div>
+                <div class="sm:col-span-2 flex justify-end"><button type="submit" class="btn-green">💾 Guardar Parámetros</button></div>
+              </form>
+            ` : `
+              <div class="space-y-3">
+                <form id="cfgListAddForm" class="flex gap-2">
+                  <input name="val" placeholder="Agregar nuevo elemento a ${titles[ui.configSub]}..." class="input-cf" required />
+                  <button type="submit" class="btn-green shrink-0">＋ Agregar</button>
+                </form>
+                <div class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg text-xs">
+                  ${cfg[listKeyMap[ui.configSub]].map((item, idx) => `
+                    <div class="px-3 py-2 flex items-center justify-between">
+                      <span class="font-medium">${item}</span>
+                      <button class="btn-danger py-0.5 px-2 text-xs" data-cfg-del="${idx}">✕</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      const genForm = document.getElementById("cfgGenForm");
+      if (genForm) genForm.onsubmit = (ev) => {
+        ev.preventDefault(); const f = ev.target;
+        cfg.minRetireMm = Number(f.minRetireMm.value); cfg.warnMm = Number(f.warnMm.value);
+        cfg.alignThresholdMm = Number(f.alignThresholdMm.value); cfg.rotateThresholdMm = Number(f.rotateThresholdMm.value);
+        saveState(); renderAll(); showToast("Parámetros de llantas actualizados");
+      };
+      const addForm = document.getElementById("cfgListAddForm");
+      if (addForm) addForm.onsubmit = (ev) => {
+        ev.preventDefault();
+        cfg[listKeyMap[ui.configSub]].push(ev.target.val.value.trim());
+        saveState(); renderSectionConfig(); showToast("Elemento agregado al catálogo");
+      };
+      document.querySelectorAll("[data-cfg-del]").forEach(b => b.onclick = () => {
+        cfg[listKeyMap[ui.configSub]].splice(Number(b.dataset.cfgDel), 1);
+        saveState(); renderSectionConfig();
+      });
+    }
+
+    // =========================================================================
+    // 6. MODALES AUXILIARES Y EVENTOS GLOBALES
+    // =========================================================================
+    function openOdoModal(v) {
+      openModal(`Actualizar Odómetro — ${v.plate}`, `
+        <form id="odoForm" class="space-y-3 text-xs">
+          <div>Odómetro actual: <strong class="font-mono">${fmtNum(v.odometerKm, 1)} km</strong></div>
+          <div><label class="text-[var(--muted-foreground)]">Nuevo Odómetro (km)</label><input name="km" type="number" step="0.1" min="${v.odometerKm}" value="${(v.odometerKm + 1500).toFixed(1)}" class="input-cf mt-1 font-mono" required /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary">Cancelar</button><button type="submit" class="btn-green">Actualizar</button></div>
+        </form>
+      `);
+      document.getElementById("odoForm").onsubmit = (ev) => {
+        ev.preventDefault(); v.odometerKm = Number(ev.target.km.value); v.odoDate = "15/dic./2026 actualizado";
+        saveState(); closeModal(); renderAll(); showToast(`Odómetro actualizado a ${fmtNum(v.odometerKm, 1)} km`);
+      };
+    }
+
+    function openNewTireModal() {
+      openModal("Ingresar Nueva Llanta a Bodega", `
+        <form id="newTireForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[var(--muted-foreground)]">Código</label><input name="code" value="880${1005 + state.tires.length}" class="input-cf mt-1 font-mono" required /></div>
+            <div><label class="text-[var(--muted-foreground)]">Cód. Vida</label><select name="vida" class="input-cf mt-1"><option>VN</option><option>R1</option><option>R2</option></select></div>
+            <div><label class="text-[var(--muted-foreground)]">Marca</label><input name="brand" value="MICHELIN" class="input-cf mt-1" required /></div>
+            <div><label class="text-[var(--muted-foreground)]">Modelo</label><input name="model" value="X MULTI D" class="input-cf mt-1" required /></div>
+            <div><label class="text-[var(--muted-foreground)]">Medida</label><select name="size" class="input-cf mt-1">${state.config.dimensions.map(d => `<option>${d}</option>`).join("")}</select></div>
+            <div><label class="text-[var(--muted-foreground)]">Prof. Original (mm)</label><input name="depth" type="number" step="0.1" value="20.0" class="input-cf mt-1 font-mono" required /></div>
+            <div class="col-span-2"><label class="text-[var(--muted-foreground)]">Costo Llanta (COP)</label><input name="cost" type="number" value="1350000" class="input-cf mt-1 font-mono" required /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="btn-secondary">Cancelar</button><button type="submit" class="btn-green">Guardar en Bodega</button></div>
+        </form>
+      `);
+      document.getElementById("newTireForm").onsubmit = (ev) => {
+        ev.preventDefault(); const f = ev.target, d = Number(f.depth.value);
+        state.tires.push({
+          id: Date.now(), code: f.code.value.toUpperCase(), brand: f.brand.value.toUpperCase(), model: f.model.value.toUpperCase(),
+          size: f.size.value, vida: f.vida.value, mountDate: null, mountKm: 0, lastDepthDate: TODAY, lastDepthKm: 0,
+          kmTotalPrior: 0, cost: Number(f.cost.value), origDepth: d, pInt: d, pCen: d, pCenExt: d, pExt: d, psi: 105, status: "Bodega", vehicleId: null, pos: null
+        });
+        saveState(); closeModal(); renderAll(); showToast(`Llanta ${f.code.value.toUpperCase()} agregada a Bodega`);
+      };
+    }
+
+    document.getElementById("toggleSidebarBtn").onclick = () => {
+      if (window.innerWidth < 1024) document.getElementById("mobileDrawer").classList.toggle("hidden");
+      else { ui.sidebarCollapsed = !ui.sidebarCollapsed; renderSidebar(); }
+    };
+    document.getElementById("closeMobileDrawerBtn").onclick = () => document.getElementById("mobileDrawer").classList.add("hidden");
+    document.getElementById("mobileDrawerOverlay").onclick = () => document.getElementById("mobileDrawer").classList.add("hidden");
+    document.getElementById("alertsBellBtn").onclick = () => { ui.section = "dashboard"; renderAll(); };
+    document.getElementById("resetDemoBtn").onclick = () => { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); ui.rotationStaging = null; saveState(); renderAll(); showToast("Datos restaurados"); };
+    document.getElementById("quickSearchInput").onkeydown = (e) => {
+      if (e.key !== "Enter") return;
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) return;
+      const veh = state.vehicles.find(v => v.plate.toLowerCase().includes(q));
+      if (veh) { ui.vehicleId = veh.id; ui.section = "tires"; ui.activeTab = "mounted"; renderAll(); showToast(`Vehículo ${veh.plate} seleccionado`); return; }
+      const tire = state.tires.find(t => t.code.toLowerCase().includes(q));
+      if (tire) {
+        if (tire.vehicleId) { ui.vehicleId = tire.vehicleId; ui.selectedPos = tire.pos; ui.section = "tires"; ui.activeTab = "mounted"; renderAll(); showToast(`Llanta ${tire.code} encontrada en ${getVehicle(tire.vehicleId).plate} Pos. ${tire.pos}`); }
+        else { ui.section = "warehouse"; renderAll(); showToast(`Llanta ${tire.code} está en ${tire.status}`); }
+      } else showToast("Sin resultados para: " + e.target.value);
+    };
+
+    window.addEventListener("themechange", () => {
+      if (ui.section === "dashboard") drawDashboardCharts();
+      if (ui.section === "tires" && ui.activeTab === "charts") drawTireCharts(getVehicle());
+    });
+    window.addEventListener("resize", () => {
+      if (ui.section === "dashboard") drawDashboardCharts();
+      if (ui.section === "tires" && ui.activeTab === "charts") drawTireCharts(getVehicle());
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
