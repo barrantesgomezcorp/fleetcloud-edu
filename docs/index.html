@@ -13,11 +13,26 @@
       --accent: #24334d; --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
       --chart-1: #3b82f6; --chart-2: #10b981; --chart-3: #f59e0b; --chart-4: #a855f7;
     }
+    html.theme-dark {
+      --background: #0f172a; --content: #1e293b; --card: #162032; --sidebar: #0b1220;
+      --border: #2c3b55; --card-border: #2c3b55; --foreground: #f1f5f9; --muted-foreground: #94a3b8;
+      --primary: #3b82f6; --primary-foreground: #ffffff; --secondary: #1e293b; --secondary-foreground: #e2e8f0;
+      --accent: #24334d; --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+      --chart-1: #3b82f6; --chart-2: #10b981; --chart-3: #f59e0b; --chart-4: #a855f7;
+    }
+    html.theme-light {
+      --background: #f1f5f9; --content: #f8fafc; --card: #ffffff; --sidebar: #ffffff;
+      --border: #cbd5e1; --card-border: #e2e8f0; --foreground: #0f172a; --muted-foreground: #475569;
+      --primary: #2563eb; --primary-foreground: #ffffff; --secondary: #f1f5f9; --secondary-foreground: #0f172a;
+      --accent: #e2e8f0; --success: #16a34a; --warning: #d97706; --error: #dc2626;
+      --chart-1: #2563eb; --chart-2: #16a34a; --chart-3: #d97706; --chart-4: #7c3aed;
+    }
     * { box-sizing: border-box; }
     body {
       background: var(--background);
       color: var(--foreground);
       font-size: 14px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .nav-btn {
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -240,6 +255,15 @@
         <button id="alertsShortcutBtn" class="btn-secondary text-xs py-1.5 px-2.5 flex items-center gap-1.5">
           <span>Alertas</span>
           <span id="headerAlertCount" class="badge badge-error">0</span>
+        </button>
+        <button id="themeToggleBtn" class="btn-secondary text-xs py-1.5 px-2.5 flex items-center gap-1.5" title="Cambiar a modo claro" aria-label="Cambiar a modo claro">
+          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--warning)]">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden text-[var(--primary)]">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span id="themeToggleLabel" class="hidden sm:inline">Claro</span>
         </button>
         <button id="resetDemoBtn" class="btn-secondary text-xs py-1.5 px-2.5" title="Restaurar datos de ejemplo">↺ Reiniciar</button>
       </div>
@@ -4655,6 +4679,71 @@
     };
     window.addEventListener("themechange", redrawVisibleCharts);
     window.addEventListener("resize", redrawVisibleCharts);
+
+    // ---- SELECTOR DE TEMA OSCURO / CLARO (LUNA / SOL) ----
+    const THEME_KEY = "gobar_theme_v1";
+    function detectInitialLight() {
+      const saved = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } })();
+      if (saved === "light") return true;
+      if (saved === "dark") return false;
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+      if (bg.startsWith("#") && (bg.length === 7 || bg.length === 4)) {
+        const hex = bg.length === 4 ? bg[1]+bg[1]+bg[2]+bg[2]+bg[3]+bg[3] : bg.slice(1);
+        const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 150;
+      }
+      return false;
+    }
+
+    function applyTheme(mode, persist = true) {
+      const root = document.documentElement;
+      root.classList.remove("theme-light", "theme-dark");
+      if (mode === "light") root.classList.add("theme-light");
+      else if (mode === "dark") root.classList.add("theme-dark");
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+      }
+      syncThemeButtonUI(mode === "light");
+      window.dispatchEvent(new Event("themechange"));
+      requestAnimationFrame(redrawVisibleCharts);
+    }
+
+    function syncThemeButtonUI(isLight) {
+      const btn = document.getElementById("themeToggleBtn");
+      const sun = document.getElementById("themeIconSun");
+      const moon = document.getElementById("themeIconMoon");
+      const lbl = document.getElementById("themeToggleLabel");
+      if (!btn || !sun || !moon) return;
+      if (isLight) {
+        sun.classList.add("hidden");
+        moon.classList.remove("hidden");
+        if (lbl) lbl.textContent = "Oscuro";
+        btn.title = "Cambiar a modo oscuro";
+        btn.setAttribute("aria-label", "Cambiar a modo oscuro");
+      } else {
+        sun.classList.remove("hidden");
+        moon.classList.add("hidden");
+        if (lbl) lbl.textContent = "Claro";
+        btn.title = "Cambiar a modo claro";
+        btn.setAttribute("aria-label", "Cambiar a modo claro");
+      }
+    }
+
+    (() => {
+      const saved = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } })();
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.classList.add(saved === "light" ? "theme-light" : "theme-dark");
+        syncThemeButtonUI(saved === "light");
+      } else {
+        syncThemeButtonUI(detectInitialLight());
+      }
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.onclick = () => {
+        const currentlyLight = document.documentElement.classList.contains("theme-light") ||
+          (!document.documentElement.classList.contains("theme-dark") && detectInitialLight());
+        applyTheme(currentlyLight ? "dark" : "light", true);
+      };
+    })();
 
     renderAll();
   </script>
