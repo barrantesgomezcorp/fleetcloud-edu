@@ -31,12 +31,12 @@ pub fn init_and_seed(db_path: &Path, reset: bool) -> Result<()> {
         r#"
         -- 1. Usuarios
         INSERT INTO users (name, email, role, license_number) VALUES
-          ('Laura Mendoza',  'laura.mendoza@fleetcloud.edu',  'admin',     NULL),
-          ('Carlos Ramirez', 'carlos.ramirez@fleetcloud.edu', 'taller',    NULL),
-          ('Andres Gomez',   'andres.gomez@fleetcloud.edu',   'conductor', 'C3-80451230'),
-          ('Jorge Castano',  'jorge.castano@fleetcloud.edu',  'conductor', 'C2-71984321'),
-          ('Diana Morales',  'diana.morales@fleetcloud.edu',  'conductor', 'C2-52901442'),
-          ('Hernan Ospina',  'hernan.ospina@fleetcloud.edu',  'conductor', 'C3-10184421');
+          ('Laura Mendoza',  'laura.mendoza@gobar.com',  'admin',     NULL),
+          ('Carlos Ramirez', 'carlos.ramirez@gobar.com', 'taller',    NULL),
+          ('Andres Gomez',   'andres.gomez@gobar.com',   'conductor', 'C3-80451230'),
+          ('Jorge Castano',  'jorge.castano@gobar.com',  'conductor', 'C2-71984321'),
+          ('Diana Morales',  'diana.morales@gobar.com',  'conductor', 'C2-52901442'),
+          ('Hernan Ospina',  'hernan.ospina@gobar.com',  'conductor', 'C3-10184421');
 
         -- 2. Vehículos
         INSERT INTO vehicles (plate, code, brand, model, year, vehicle_type, axle_config, odometer_km, horometer_hrs, expected_km_per_gal, target_psi, status, driver_id) VALUES

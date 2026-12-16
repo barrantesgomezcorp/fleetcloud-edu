@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FleetCloud Edu — Clon Educativo de Gestión de Flotas</title>
+  <title>Gobar — Gestión de Flotas y Llantas</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -222,8 +222,8 @@
             </svg>
           </div>
           <div>
-            <div class="font-bold text-sm leading-tight">FleetCloud <span class="text-[var(--primary)]">Edu</span></div>
-            <div class="text-xs text-[var(--muted-foreground)] leading-tight">Clon educativo de gestión de flotas</div>
+            <div class="font-bold text-sm leading-tight">Gobar</div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-tight">Plataforma de gestión de flotas y llantas</div>
           </div>
         </div>
       </div>
@@ -281,9 +281,9 @@
 
   <script>
     // =========================================================================
-    // 1. ESTADO INICIAL Y DATOS DE EJEMPLO (Sincronizados con database/seed.py)
+    // 1. ESTADO INICIAL Y DATOS DE EJEMPLO (Gobar)
     // =========================================================================
-    const STORAGE_KEY = "fleetcloud_edu_state_v2";
+    const STORAGE_KEY = "gobar_state_v2";
     const TODAY = "2026-12-15";
     const NOW_TIME = "13:36";
 
@@ -554,7 +554,7 @@
       return !!(t && t.vida && String(t.vida).trim().toUpperCase() !== "VN");
     }
 
-    // Resumen real calculado de los 4 archivos Excel de CloudFleet (16/dic/2026)
+    // Resumen real calculado de los 4 archivos Excel de Gobar (16/dic/2026)
     const EXCEL_REAL_RETREAD_DATASET = {
       byType: [
         { type: "Semirremolque",          vehicles: 184, floorTotal: 1423, sparesExcluded: 166, vn: 800, r1: 522, r2: 95, r3: 6 },
@@ -2144,7 +2144,7 @@
       `;
     }
 
-    // ---- 4.6 NEUMÁTICOS (PANEL AVANZADO DE 8 PESTAÑAS ESTILO CLOUDFLEET) ----
+    // ---- 4.6 NEUMÁTICOS (PANEL AVANZADO DE 8 PESTAÑAS GOBAR) ----
     const TIRE_SUBTABS = [
       { id: "mounted",  label: "Llantas Montadas",     title: "Llantas Montadas" },
       { id: "mount",    label: "Montar Llantas",       title: "Montaje de Llantas" },
@@ -2316,7 +2316,7 @@
 
       return `
         <div class="space-y-4 max-w-7xl mx-auto">
-          <!-- Cabecera del módulo con interfaz FleetCloud Edu -->
+          <!-- Cabecera del módulo Gobar -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 class="text-xl font-bold">Neumáticos — Gestión y Movimientos por Eje</h1>
@@ -4118,7 +4118,7 @@
           <!-- Modelo Relacional -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
             <h2 class="font-semibold text-sm">Esquema Relacional (19 Tablas + Vista KPI en SQLite / Rust + Axum)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Alineado con los 4 informes reales de CloudFleet (Llantas, Todas las Vidas, Pila de Desecho e Inspecciones) en <code>database/schema.sql</code> y <code>src/</code>:</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Alineado con los 4 informes reales de Gobar (Llantas, Todas las Vidas, Pila de Desecho e Inspecciones) en <code>database/schema.sql</code> y <code>src/</code>:</p>
             <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-xs">
               ${["users","vehicles","vehicle_documents","preventive_plans","work_orders","work_order_parts","parts_inventory","inventory_movements","fuel_logs","checklists","checklist_items","tires","tire_lives","tire_inspections","tire_rotations","tire_alignments","tire_scrap_pile","trips","trip_expenses","v_kpi_reencauche_al_piso","v_kpi_indice_reencauchabilidad"].map(t => `<span class="badge ${t.startsWith("v_") ? "badge-primary" : "badge-neutral"}">${t}</span>`).join("")}
             </div>
@@ -4573,7 +4573,7 @@
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = url; a.download = "fleetcloud_edu_datos.json"; a.click();
+          a.href = url; a.download = "gobar_datos.json"; a.click();
           URL.revokeObjectURL(url);
           showToast("Estado JSON exportado para análisis");
         };

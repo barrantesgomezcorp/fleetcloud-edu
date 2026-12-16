@@ -1,14 +1,17 @@
-# FleetCloud Edu — Clon Educativo de Gestión de Flotas (Rust + Axum + SQLite)
+# Gobar — Plataforma de Gestión de Flotas y Llantas (Rust + Axum + SQLite)
 
-Proyecto educativo de código abierto inspirado en **cloudFleet**, con backend nativo en **Rust** (`Axum 0.8` + `Tokio` + `Rusqlite` + `Serde`), base de datos relacional **SQLite** de **17 tablas** e interfaz web interactiva (incluyendo el panel especializado de **Llantas del Vehículo** con menú lateral y 8 pestañas).
+Plataforma integral **Gobar** con backend nativo en **Rust** (`Axum 0.8` + `Tokio` + `Rusqlite` + `Serde`), base de datos relacional **SQLite** de **19 tablas + 2 vistas KPI** e interfaz web interactiva con panel avanzado de **Neumáticos** (8 pestañas, Semáforo de Llantas, % Reencauche al Piso e Índice de Reencauchabilidad con drill-down por diseño).
+
+- **Sitio Público:** https://barrantesgomezcorp.github.io/fleetcloud-edu/
+- **Panel de Llantas:** https://barrantesgomezcorp.github.io/fleetcloud-edu/llantas.html
 
 ## Estructura del Proyecto
 
 ```text
-fleetcloud-edu/
+gobar/
 ├── Cargo.toml                   # Manifiesto de paquetes y dependencias Rust
 ├── database/
-│   ├── schema.sql               # Esquema SQL relacional (17 tablas + FK + índices)
+│   ├── schema.sql               # Esquema SQL relacional (19 tablas + 2 vistas KPI + índices)
 │   └── fleetcloud.db            # Base de datos SQLite generada al iniciar
 ├── src/
 │   ├── main.rs                  # Punto de entrada Tokio + servidor HTTP Axum
@@ -18,8 +21,9 @@ fleetcloud-edu/
 │   ├── service.rs               # Lógica transaccional FleetService y cálculos CPkm
 │   └── routes.rs                # Endpoints REST (/api/*) y vistas frontend (/ y /llantas)
 ├── frontend/
-│   ├── index.html               # App general de los 8 módulos de flota
-│   └── llantas.html             # Panel especializado de Llantas (menú lateral + 8 pestañas)
+│   ├── index.html               # App general Gobar (8 módulos + panel completo de llantas)
+│   └── llantas.html             # Panel dedicado de Llantas Gobar
+├── docs/                        # Sitio estático publicado en GitHub Pages
 └── tests/
     └── integration_tests.rs     # Pruebas de integración ejecutadas con `cargo test`
 ```
@@ -32,7 +36,7 @@ Requiere **Rust** (`rustc` + `cargo`) y `libsqlite3`:
 # 1. Ejecutar pruebas de integración
 cargo test
 
-# 2. Compilar y ejecutar el servidor (crea y puebla database/fleetcloud.db automáticamente)
+# 2. Compilar y ejecutar el servidor (crea y puebla la base SQLite automáticamente)
 cargo run -- 8080
 ```
 

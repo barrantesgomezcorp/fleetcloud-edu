@@ -27,7 +27,7 @@ async fn main() {
         .await
         .expect("No se pudo enlazar el puerto TCP");
 
-    println!("FleetCloud Edu (Rust + Axum + SQLite) escuchando en http://localhost:{port}");
+    println!("Gobar (Rust + Axum + SQLite) escuchando en http://localhost:{port}");
     println!("Base de datos: {}", db_path.display());
 
     axum::serve(listener, app).await.expect("Error ejecutando servidor Axum");

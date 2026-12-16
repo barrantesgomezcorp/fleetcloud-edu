@@ -1,7 +1,7 @@
 -- ============================================================================
--- FleetCloud Edu (Rust + SQLite) - Esquema Relacional de Gestión de Flotas
--- Incluye 17 tablas normalizadas con soporte nativo para módulo de Llantas
--- (4 surcos, montaje/desmontaje, rotaciones, alineaciones y CPkm).
+-- Gobar (Rust + SQLite) - Esquema Relacional de Gestión de Flotas y Llantas
+-- Incluye 19 tablas normalizadas y 2 vistas KPI (Semáforo, Reencauche al Piso
+-- e Índice de Reencauchabilidad sobre Pila de Desecho).
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
